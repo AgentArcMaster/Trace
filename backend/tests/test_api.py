@@ -72,6 +72,19 @@ class APITests(IsolatedAsyncioTestCase):
             url = f"{API}/cases/{summary['id']}"
             self.assertEqual((await reopened.get(url)).json(), case)
 
+    async def test_comparison_inputs_work_with_local_api_without_saving_cases(self):
+        page = await self.client.get("/connections.html")
+        self.assertIn('data-mode="api"', page.text)
+        ledgers = (await self.client.get("/complaints.json")).json()
+        self.assertEqual(len(ledgers), 5)
+        for ledger in ledgers:
+            response = await self.client.post(f"{API}/analyse", json=ledger)
+            self.assertEqual(response.status_code, 200)
+            data = response.json()
+            self.assertEqual(data["summary"]["source_id"], ledger["source_id"])
+            self.assertEqual(data["analysis"]["edges"][0]["id"], ledger["source_id"])
+        self.assertEqual((await self.client.get(f"{API}/cases")).json(), [])
+
     async def test_receipts_are_append_only_and_report_matches(self):
         case = (await self.client.post(f"{API}/cases/demo")).json()
         url = f"{API}/cases/{case['summary']['id']}"

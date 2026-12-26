@@ -1,0 +1,196 @@
+[
+  {
+    "title": "Resale listing",
+    "source_id": "UPI-241",
+    "disputed_paise": 3200000,
+    "opening_balances_paise": {
+      "P-241": 3200000,
+      "COL-01": 0,
+      "AX-17": 0,
+      "EXIT-11": 0
+    },
+    "transactions": [
+      {
+        "id": "UPI-241",
+        "sender": "P-241",
+        "recipient": "COL-01",
+        "amount_paise": 3200000,
+        "posted_at": "2026-01-19T09:12:00+05:30"
+      },
+      {
+        "id": "UPI-241-T1",
+        "sender": "COL-01",
+        "recipient": "AX-17",
+        "amount_paise": 3140000,
+        "posted_at": "2026-01-19T09:12:23+05:30"
+      },
+      {
+        "id": "UPI-241-T2",
+        "sender": "AX-17",
+        "recipient": "EXIT-11",
+        "amount_paise": 3090000,
+        "posted_at": "2026-01-19T09:13:07+05:30"
+      }
+    ]
+  },
+  {
+    "title": "Courier refund",
+    "source_id": "UPI-258",
+    "disputed_paise": 1840000,
+    "opening_balances_paise": {
+      "P-258": 1840000,
+      "COL-02": 0,
+      "AX-17": 0,
+      "EXIT-12": 0
+    },
+    "transactions": [
+      {
+        "id": "UPI-258",
+        "sender": "P-258",
+        "recipient": "COL-02",
+        "amount_paise": 1840000,
+        "posted_at": "2026-01-21T12:45:00+05:30"
+      },
+      {
+        "id": "UPI-258-T1",
+        "sender": "COL-02",
+        "recipient": "AX-17",
+        "amount_paise": 1770000,
+        "posted_at": "2026-01-21T12:45:38+05:30"
+      },
+      {
+        "id": "UPI-258-T2",
+        "sender": "AX-17",
+        "recipient": "EXIT-12",
+        "amount_paise": 1710000,
+        "posted_at": "2026-01-21T12:46:59+05:30"
+      }
+    ]
+  },
+  {
+    "title": "Job deposit",
+    "source_id": "UPI-263",
+    "disputed_paise": 5600000,
+    "opening_balances_paise": {
+      "P-263": 5600000,
+      "COL-03": 0,
+      "AX-17": 0,
+      "BZ-04": 0,
+      "EXIT-13": 0,
+      "EXIT-14": 0
+    },
+    "transactions": [
+      {
+        "id": "UPI-263",
+        "sender": "P-263",
+        "recipient": "COL-03",
+        "amount_paise": 5600000,
+        "posted_at": "2026-01-22T08:04:00+05:30"
+      },
+      {
+        "id": "UPI-263-T1",
+        "sender": "COL-03",
+        "recipient": "AX-17",
+        "amount_paise": 3100000,
+        "posted_at": "2026-01-22T08:04:12+05:30"
+      },
+      {
+        "id": "UPI-263-T2",
+        "sender": "COL-03",
+        "recipient": "BZ-04",
+        "amount_paise": 2450000,
+        "posted_at": "2026-01-22T08:04:29+05:30"
+      },
+      {
+        "id": "UPI-263-T3",
+        "sender": "AX-17",
+        "recipient": "EXIT-13",
+        "amount_paise": 3020000,
+        "posted_at": "2026-01-22T08:04:57+05:30"
+      },
+      {
+        "id": "UPI-263-T4",
+        "sender": "BZ-04",
+        "recipient": "EXIT-14",
+        "amount_paise": 2410000,
+        "posted_at": "2026-01-22T08:05:38+05:30"
+      }
+    ]
+  },
+  {
+    "title": "Rental advance",
+    "source_id": "UPI-279",
+    "disputed_paise": 4200000,
+    "opening_balances_paise": {
+      "P-279": 4200000,
+      "COL-04": 50000,
+      "BZ-04": 0,
+      "EXIT-15": 0,
+      "MART-22": 0
+    },
+    "transactions": [
+      {
+        "id": "UPI-279",
+        "sender": "P-279",
+        "recipient": "COL-04",
+        "amount_paise": 4200000,
+        "posted_at": "2026-01-24T16:08:00+05:30"
+      },
+      {
+        "id": "UPI-279-T1",
+        "sender": "COL-04",
+        "recipient": "BZ-04",
+        "amount_paise": 4120000,
+        "posted_at": "2026-01-24T16:08:19+05:30"
+      },
+      {
+        "id": "UPI-279-T2",
+        "sender": "BZ-04",
+        "recipient": "EXIT-15",
+        "amount_paise": 4090000,
+        "posted_at": "2026-01-24T16:09:36+05:30"
+      },
+      {
+        "id": "UPI-279-T3",
+        "sender": "COL-04",
+        "recipient": "MART-22",
+        "amount_paise": 12000,
+        "posted_at": "2026-01-24T16:11:51+05:30"
+      }
+    ]
+  },
+  {
+    "title": "Ticket booking",
+    "source_id": "UPI-291",
+    "disputed_paise": 720000,
+    "opening_balances_paise": {
+      "P-291": 720000,
+      "COL-05": 35000,
+      "EXIT-16": 0,
+      "MART-22": 0
+    },
+    "transactions": [
+      {
+        "id": "UPI-291",
+        "sender": "P-291",
+        "recipient": "COL-05",
+        "amount_paise": 720000,
+        "posted_at": "2026-01-25T11:19:00+05:30"
+      },
+      {
+        "id": "UPI-291-T1",
+        "sender": "COL-05",
+        "recipient": "EXIT-16",
+        "amount_paise": 680000,
+        "posted_at": "2026-01-25T11:20:22+05:30"
+      },
+      {
+        "id": "UPI-291-T2",
+        "sender": "COL-05",
+        "recipient": "MART-22",
+        "amount_paise": 19000,
+        "posted_at": "2026-01-25T11:21:51+05:30"
+      }
+    ]
+  }
+]

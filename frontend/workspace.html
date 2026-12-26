@@ -15,6 +15,7 @@
 <header class="bar wrap">
   <a href="./" aria-label="TRACE home" data-brand></a>
   <span class="mode">Synthetic data only</span>
+  <a class="cross-view" href="connections.html">Linked complaints ↗</a>
   <button class="cases" id="library"><span data-icon="list"></span> Cases</button>
   <button class="pill" id="export" disabled>Export report <span data-icon="download"></span></button>
 </header>
@@ -138,6 +139,7 @@
 </main>
 <dialog id="picker">
   <div class="head"><h2>Investigations</h2><button class="round" id="dismiss" aria-label="Close cases" data-icon="close"></button></div>
+  <div class="sample-links"><a id="compare-cases" href="connections.html?pick=1">Link saved complaints ↗</a></div>
   <p>Explore a synthetic investigation.</p>
   <div class="sample-links"><a href="?demo=relay&amp;panel=patterns">₹90,000 relay</a><a href="?demo=payroll&amp;panel=patterns">Payroll</a></div>
   <div class="sample-links"><a href="?demo=early">₹20 case · 10:01</a><a href="?demo=late">₹20 case · 10:03</a></div>

@@ -23,6 +23,26 @@ test('built module serves the client and seekable assets',async()=>{
   assert.equal((await call('/media/early.json')).status,404)
 })
 
+test('packaged comparison runs against fresh Worker snapshots',async()=>{
+  const page=await (await call('/connections.html')).text()
+  assert.match(page,/data-mode="hosted"/)
+  for(const asset of ['connections.js','connections.css','link-view.js']){
+    assert.equal((await call('/'+asset)).status,200)
+  }
+  const source=await (await call('/linkage.mjs')).text()
+  const {indexCases,connect}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+  const ledgers=await (await call('/complaints.json')).json()
+  const records=[]
+  for(const ledger of ledgers){
+    const response=await call('/api/v1/analyse',ledger)
+    assert.equal(response.status,200)
+    records.push(await response.json())
+  }
+  const links=indexCases(records)
+  assert.deepEqual(connect(links).isolated,['UPI-291'])
+  assert.equal(connect(links,{context:true}).pairs,10)
+})
+
 test('fresh posting and dispute edits change bounds independently',async()=>{
   const ledger=await sample()
   assert.equal(ledger.title,'The ₹20 payment')

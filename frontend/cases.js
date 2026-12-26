@@ -28,7 +28,8 @@ export async function create(ledger){
   if(hosted)return save(await calculate(ledger))
   return request('cases',ledger)
 }
-async function snapshot(id){
+export async function snapshot(id){
+  if(!/^[a-f0-9]{32}$/.test(id))throw Error('Invalid saved case ID.')
   if(!hosted)return request('cases/'+id)
   const row=localStorage.getItem(key(id))
   if(!row)throw Error('Case unavailable in this browser. Choose another case.')

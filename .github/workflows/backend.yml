@@ -37,14 +37,14 @@ jobs:
           node-version: '22'
       - name: Check browser modules
         run: |
-          for file in ../frontend/*.js; do
+          for file in ../frontend/*.js ../frontend/*.mjs; do
             node --input-type=module --check < "$file"
           done
       - name: Verify the bundled service
         working-directory: .
         run: |
           node hosted/build.mjs
-          node --test tests/worker.test.mjs
+          node --test tests/*.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

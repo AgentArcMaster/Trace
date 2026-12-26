@@ -60,7 +60,7 @@ The single reference group mixes business types and is sensitive to sample compo
 
 ## Limits
 
-- One dispute per run. TRACE cannot coordinate claims across cases, reconcile partial bank feeds or infer missing transfers.
+- One dispute per flow calculation. [Linked complaints](connections.md) compares shared accounts across independent traces. TRACE cannot reconcile competing claims, partial bank feeds or missing transfers.
 - Up to 10,000 accounts, 100,000 ledger records, 250 connected payments including the source and ₹2 crore per dispute. The last limit keeps the graph capacities within signed 32-bit integers. The solver runs up to two flow queries per traced payment and terminal account.
 - Local SQLite snapshots contain the traced transactions, closing balances, analysis and submitted receipt fields. They omit the raw background ledger. Retain your synthetic input separately if you want to replay it.
 - The local API has no access control. Keep it on localhost. The private hosted version processes synthetic ledgers on the server and saves snapshots in browser storage. Neither mode authenticates documents or connects to a bank.

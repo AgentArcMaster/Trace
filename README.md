@@ -4,9 +4,9 @@
 
 A customer pays ₹20 for tea. Later, the payment appears in a fraud investigation. How much of the disputed money could have reached the stall? Does the shop's activity warrant a closer look? What does the receipt support?
 
-TRACE answers those questions separately. Its investigation workspace reconstructs a single disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review.
+TRACE answers those questions separately. Its investigation workspace reconstructs each disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review. Investigators can compare complaints to find shared recipients and indirect connections.
 
-[Run locally](#run-locally) · [Try the case](#try-the-case) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
+[Run locally](#run-locally) · [Linked complaints](docs/connections.md) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
 
 > **Research prototype · Synthetic data only.** Run on localhost. TRACE has no authentication or bank connection. It cannot freeze accounts, establish guilt, or verify that a receipt is authentic.
 
@@ -56,6 +56,12 @@ Open **Cases → ₹90,000 relay** or [start the network demo](http://127.0.0.1:
 
 Choose **Compare payroll** to see how prior relationships and onward payments change the ranking of an otherwise similar batch. The [network guide](docs/network.md) also walks through a timing experiment and reports the model's errors on synthetic examples.
 
+### Connect five complaints
+
+Open [Linked complaints](http://127.0.0.1:8000/connections.html). A resale listing and a rental deposit share no direct recipient. Follow the path through a job deposit to see how two accounts connect the complaints. Exclude **AX-17** to break that path. Restore it and select **All overlaps** to see how a common shop brings a fifth case into the group.
+
+Use **Choose cases** to compare 2–12 saved cases or import a batch of synthetic ledgers. The [walkthrough](docs/connections.md) explains the matching rules, duplicate checks and report.
+
 ### Investigate a different outcome
 
 - **Flow map** supports dragging accounts, panning and zooming. Select **Focus** to isolate direct neighbours, **Expand** to show the rest, or reset the map. The arrows beside the replay slider step one transfer at a time.
@@ -94,6 +100,7 @@ Use `curl.exe` on Windows PowerShell. No API keys, database server, GPU or exter
 | [Temporal graph](backend/trace_api/flow.py) | Computes minimum and maximum possible exposure per payment and closing balance |
 | [Behavioural review](backend/trace_api/behaviour.py) | Fits an Isolation Forest against pre-incident peers and reports feature comparisons |
 | [Network review](backend/trace_api/network.py) | Finds coordinated relays, loops, rapid distribution and collection, then ranks these patterns with a [shared logistic regression model](shared/network-model.json) |
+| [Linked complaints](frontend/linkage.mjs) | Matches recipients across case snapshots, finds direct and indirect connections and tests what changes when an account is excluded |
 | [Case handling](backend/trace_api/investigate.py) | Combines the independent results and checks structured receipts |
 | [API](backend/trace_api/main.py) and [storage](backend/trace_api/store.py) | Saves snapshots, lists investigations and exports JSON reports |
 
@@ -107,11 +114,11 @@ python -m unittest discover -s tests -v
 
 Tests compare the graph solver against every feasible allocation on 150 small generated ledgers. They also cover split and rejoined payments, reversals, partial disputes, sparse histories, evidence conflicts and persistence.
 
-With Node.js 22.13+ available, the Python suite also runs the [cross-engine tests](backend/tests/test_hosted.py). These compare financial bounds and network findings on 155 ledgers and verify that each example allocation conserves disputed funds after every posting. To test the packaged hosted service, run these commands from the repository root.
+With Node.js 22.13+ available, the Python suite also runs the [cross-engine tests](backend/tests/test_hosted.py). These compare financial bounds and network findings on 160 ledgers and verify that each example allocation conserves disputed funds after every posting. To test the packaged hosted service and [complaint links](tests/links.test.mjs), run these commands from the repository root.
 
 ```sh
 node hosted/build.mjs
-node --test tests/worker.test.mjs
+node --test tests/*.test.mjs
 ```
 
 From `backend`, generate a larger local input with 10,000 synthetic accounts and 100,000 transactions. The disputed path has six transfers. The rest provide background activity.
@@ -125,4 +132,4 @@ The prototype accepts at most 250 connected transfers per investigation. It reje
 
 ## Limitations
 
-Receipts use structured fields. Document OCR, multi-complaint reconciliation and validation against independently labelled data remain future work.
+Receipts use structured fields. Document OCR, joint reconciliation of competing financial claims and validation against independently labelled data remain future work.

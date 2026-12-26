@@ -67,6 +67,10 @@ All monetary values are integers in INR paise. Divide by 100 only for presentati
 - `features` contains `speed`, `similarity`, `rapid_share` and `repeat_share` in the interval [0, 1]. See the [feature definitions](network.md#how-to-read-a-score).
 - `score` is a 0–100 ranking. `priority` is `review` at or above the threshold, otherwise `context`. Keep disputed amounts and behavioural percentiles separate from network scores.
 
+## Compare complaints
+
+The [Linked complaints view](connections.md) reads saved snapshots or submits each new synthetic ledger separately to `POST /api/v1/analyse`. The browser then runs [the comparison module](../frontend/linkage.mjs) on 2–12 results. The comparison has no batch upload endpoint. Its [sample JSON](../frontend/complaints.json) is an array of ledger inputs. Each entry requires a separate request when using the API directly.
+
 ## Check a receipt
 
 Send this body to the evidence route of a built-in demo case.

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-mode="api">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Linked complaints — TRACE</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="connections.css">
+  <script type="module" src="connections.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to comparison</a>
+<header class="wrap">
+  <a href="./" aria-label="TRACE home" data-brand></a>
+  <span>Synthetic data only</span>
+  <a href="workspace.html" id="single">Workspace ↗</a>
+  <button class="pill" id="export" disabled>Export report <span data-icon="download"></span></button>
+</header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <div><h1>Linked complaints</h1><p id="status" role="status">Preparing the comparison…</p></div>
+    <div class="actions">
+      <button id="demo" class="text" hidden>Load demo</button>
+      <button id="choose" class="pill outline"><span data-icon="list"></span> Choose cases</button>
+    </div>
+  </div>
+  <p role="alert" id="error" hidden></p>
+  <div id="results" hidden>
+    <div class="board">
+      <section aria-labelledby="map-title" id="map">
+        <div class="tools"><h2 id="map-title">Connection map</h2>
+          <div class="switch" aria-label="Link rule" role="group">
+            <button id="rapid" aria-pressed="true">Rapid onward</button>
+            <button id="all" aria-pressed="false">All overlaps</button>
+          </div>
+        </div>
+        <div id="pager" hidden>
+          <input id="find" type="search" placeholder="Find an account" aria-label="Find an account">
+          <span id="page"></span><button id="prev" class="round" data-icon="back" aria-label="Previous accounts"></button>
+          <button id="next" class="round" data-icon="arrow" aria-label="Next accounts"></button>
+        </div>
+        <div class="cols"><span>Complaints</span><span>Shared accounts</span></div>
+        <div id="canvas">
+          <svg id="wires" aria-hidden="true"></svg>
+          <div id="cases"></div><div id="hubs"></div>
+        </div>
+        <div class="legend"><span>Active link</span><span>Context only</span><button class="text" id="reset" hidden>Restore all</button></div>
+      </section>
+      <section id="detail" aria-label="Evidence inspector" tabindex="-1">
+        <div id="evidence"></div>
+        <button id="back" class="text">↑ Back to map</button>
+      </section>
+    </div>
+    <section class="route">
+      <div class="tools">
+        <h2>How are they linked?</h2>
+        <div class="pair"><select id="from" aria-label="First complaint"></select><span>and</span><select id="to" aria-label="Second complaint"></select></div>
+      </div>
+      <div id="path" aria-live="polite"></div>
+      <p id="path-note"></p>
+      <details id="groups"><summary>View all groups</summary><div></div></details>
+    </section>
+    <details class="method">
+      <summary>How TRACE connects complaints</summary>
+      <p>Each line means the account received a traced payment in that complaint with a possible disputed share above zero. The original payer is excluded in their own complaint. TRACE matches exact, case-sensitive account IDs.</p>
+      <p><b>Rapid onward</b> requires a later payment to a different party within five minutes for 80–120% of the incoming amount. Both transfers must be distinct to that complaint and have a possible disputed share. An account must meet the rule in at least two complaints.</p>
+      <p><b>All overlaps</b> also includes ordinary shared recipients, such as a shop or a payment processor. Exclude an account to see which links depend on it. The original cases stay unchanged.</p>
+      <p>Links cannot prove who controls an account, whether the same money moved onward or whether fraud occurred. Exposure ranges are calculated independently. Never add them across complaints.</p>
+      <a class="text" href="https://github.com/AgentArcMaster/Trace/blob/main/docs/connections.md" target="_blank" rel="noopener">Read the method ↗</a>
+    </details>
+    <footer>TRACE &nbsp; / &nbsp; Synthetic investigations <span>Human review required</span></footer>
+  </div>
+</main>
+<dialog id="picker" aria-labelledby="choose-title">
+  <div class="tools"><h2 id="choose-title">Choose complaints</h2><button id="close" class="round" data-icon="close" aria-label="Close case picker"></button></div>
+  <p>Compare 2–12 synthetic cases. Use stable account IDs across ledgers and a unique source ID for each dispute. Choose just one version of a case.</p>
+  <div class="actions"><button class="pill outline" id="import">Import ledgers <span data-icon="upload"></span></button><button class="text" id="example">Sample JSON ↓</button></div>
+  <input type="file" accept=".json,application/json" id="files" multiple hidden>
+  <p id="storage"></p>
+  <div id="uploads"></div>
+  <h3>Saved cases</h3>
+  <div id="library"></div>
+  <button class="text" id="more" hidden>More cases</button>
+  <div id="bottom">
+    <div id="notice" role="status"></div>
+    <div class="tools"><button class="text" id="sample">Try five demo cases</button><button class="pill" id="compare" disabled>Compare</button></div>
+  </div>
+</dialog>
+</body>
+</html>

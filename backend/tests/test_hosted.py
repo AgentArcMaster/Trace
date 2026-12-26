@@ -19,6 +19,8 @@ def samples():
     yield demo(late_credit=True)
     for name in ("relay", "payroll"):
         yield Ledger.model_validate_json((ROOT / f"shared/{name}.json").read_bytes())
+    for entry in json.loads((ROOT / "frontend/complaints.json").read_bytes()):
+        yield Ledger.model_validate(entry)
     yield make_ledger({"A": 5, "B": 1, "C": 0, "D": 0, "E": 0}, [
         ("A", "B", 5), ("B", "C", 3), ("B", "D", 3),
         ("C", "E", 3), ("D", "E", 3), ("E", "A", 4)], 4)
@@ -82,7 +84,8 @@ class HostedTests(TestCase):
                     if b.behaviour:
                         self.assertEqual(a.behaviour.receipts, b.behaviour.receipts)
                         self.assertEqual(a.behaviour.comparisons, b.behaviour.comparisons)
-                if i >= 4:
+                # Only the small generated ledgers use exhaustive allocation enumeration.
+                if ledger.disputed_paise <= 5:
                     moved, remaining = enumerate_allocations(ledger)
                     for edge in hosted.edges:
                         self.assertEqual(moved[edge.id], (edge.exposure.minimum_paise, edge.exposure.maximum_paise))

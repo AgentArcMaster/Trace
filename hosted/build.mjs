@@ -11,7 +11,7 @@ for(const file of readdirSync('frontend',{recursive:true})){
   const type=types[extname(file)]
   if(!type||['media/early.json','media/late.json'].includes(file))continue
   const key='/'+file.replaceAll('\\','/')
-  const data=file==='workspace.html'?Buffer.from(read('frontend/'+file).replace('data-mode="api"','data-mode="hosted"')):readFileSync('frontend/'+file)
+  const data=file.endsWith('.html')?Buffer.from(read('frontend/'+file).replace('data-mode="api"','data-mode="hosted"')):readFileSync('frontend/'+file)
   files[key]=[type,data.toString('base64')]
 }
 files['/sample.json']=[types['.json'],readFileSync('hosted/sample.json').toString('base64')]

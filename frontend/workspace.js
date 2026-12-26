@@ -362,6 +362,7 @@ function present(data,input,initial,preferred){
   ;({edges,nodes}=record.analysis)
   const {summary:s}=record
   patternIndex=0
+  $('#compare-cases').href='connections.html?pick='+encodeURIComponent(original.summary.id)
   const flags=record.analysis.network?.patterns.filter(p=>p.priority==='review').length||0
   text('#pattern-count',flags?String(flags):'')
   $('#sample-download').href='/api/v1/'+demoPath(id?'early':when)
@@ -404,7 +405,7 @@ function present(data,input,initial,preferred){
 async function init(){
   if(id && !/^[a-f0-9]{32}$/.test(id))throw Error('Unknown case ID. Choose a case from the Cases menu.')
   ;({record:original,ledger:source}=await loadCase(id,when))
-  present(original,source,panel)
+  present(original,source,panel,params.get('account'))
 }
 init().catch(err=>{
   $('#error').hidden=false
