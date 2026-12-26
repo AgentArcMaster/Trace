@@ -1,0 +1,203 @@
+{
+  "summary": {
+    "id": "demo-late",
+    "title": "The ₹20 payment · later credit",
+    "created_at": "2026-12-26T15:49:43.646481Z",
+    "source_id": "DISPUTE",
+    "disputed_paise": 5000000,
+    "accounts": 6,
+    "transfers": 5
+  },
+  "analysis": {
+    "source_id": "DISPUTE",
+    "disputed_paise": 5000000,
+    "as_of": "2026-01-20T10:07:00+05:30",
+    "peers": 75,
+    "nodes": [
+      {
+        "id": "ORIGIN",
+        "closing_balance_paise": 0,
+        "retained": {
+          "minimum_paise": 0,
+          "maximum_paise": 0
+        },
+        "behaviour": null
+      },
+      {
+        "id": "HUB",
+        "closing_balance_paise": 0,
+        "retained": {
+          "minimum_paise": 0,
+          "maximum_paise": 0
+        },
+        "behaviour": {
+          "status": "insufficient_history",
+          "receipts": 1,
+          "anomaly_percentile": null,
+          "comparisons": []
+        }
+      },
+      {
+        "id": "ROUTE",
+        "closing_balance_paise": 0,
+        "retained": {
+          "minimum_paise": 0,
+          "maximum_paise": 0
+        },
+        "behaviour": {
+          "status": "review",
+          "receipts": 6,
+          "anomaly_percentile": 98.667,
+          "comparisons": [
+            {
+              "feature": "rapid_outflow_share",
+              "observed": 1.0,
+              "peer_median": 0.0
+            },
+            {
+              "feature": "outflow_share",
+              "observed": 1.0,
+              "peer_median": 0.61
+            },
+            {
+              "feature": "largest_payer_share",
+              "observed": 0.9901,
+              "peer_median": 0.22153
+            },
+            {
+              "feature": "payees_per_receipt",
+              "observed": 1.33333,
+              "peer_median": 0.25
+            }
+          ]
+        }
+      },
+      {
+        "id": "A",
+        "closing_balance_paise": 2998000,
+        "retained": {
+          "minimum_paise": 2998000,
+          "maximum_paise": 2998000
+        },
+        "behaviour": {
+          "status": "insufficient_history",
+          "receipts": 1,
+          "anomaly_percentile": null,
+          "comparisons": []
+        }
+      },
+      {
+        "id": "B",
+        "closing_balance_paise": 2000000,
+        "retained": {
+          "minimum_paise": 2000000,
+          "maximum_paise": 2000000
+        },
+        "behaviour": {
+          "status": "insufficient_history",
+          "receipts": 1,
+          "anomaly_percentile": null,
+          "comparisons": []
+        }
+      },
+      {
+        "id": "TEA",
+        "closing_balance_paise": 792615,
+        "retained": {
+          "minimum_paise": 2000,
+          "maximum_paise": 2000
+        },
+        "behaviour": {
+          "status": "typical",
+          "receipts": 9,
+          "anomaly_percentile": 56.0,
+          "comparisons": [
+            {
+              "feature": "rapid_outflow_share",
+              "observed": 0.64943,
+              "peer_median": 0.0
+            },
+            {
+              "feature": "outflow_share",
+              "observed": 0.64943,
+              "peer_median": 0.61
+            },
+            {
+              "feature": "largest_payer_share",
+              "observed": 0.22022,
+              "peer_median": 0.22153
+            },
+            {
+              "feature": "payees_per_receipt",
+              "observed": 0.22222,
+              "peer_median": 0.25
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "DISPUTE",
+        "sender": "ORIGIN",
+        "recipient": "HUB",
+        "amount_paise": 5000000,
+        "posted_at": "2026-01-20T10:03:00+05:30",
+        "exposure": {
+          "minimum_paise": 5000000,
+          "maximum_paise": 5000000
+        }
+      },
+      {
+        "id": "FORWARD",
+        "sender": "HUB",
+        "recipient": "ROUTE",
+        "amount_paise": 5000000,
+        "posted_at": "2026-01-20T10:04:00+05:30",
+        "exposure": {
+          "minimum_paise": 5000000,
+          "maximum_paise": 5000000
+        }
+      },
+      {
+        "id": "SPLIT_A",
+        "sender": "ROUTE",
+        "recipient": "A",
+        "amount_paise": 2998000,
+        "posted_at": "2026-01-20T10:05:00+05:30",
+        "exposure": {
+          "minimum_paise": 2998000,
+          "maximum_paise": 2998000
+        }
+      },
+      {
+        "id": "SPLIT_B",
+        "sender": "ROUTE",
+        "recipient": "B",
+        "amount_paise": 2000000,
+        "posted_at": "2026-01-20T10:06:00+05:30",
+        "exposure": {
+          "minimum_paise": 2000000,
+          "maximum_paise": 2000000
+        }
+      },
+      {
+        "id": "CHAI",
+        "sender": "ROUTE",
+        "recipient": "TEA",
+        "amount_paise": 2000,
+        "posted_at": "2026-01-20T10:07:00+05:30",
+        "exposure": {
+          "minimum_paise": 2000,
+          "maximum_paise": 2000
+        }
+      }
+    ],
+    "caveats": [
+      "Bounds assume a complete ledger and a single dispute. Never sum marginal maxima.",
+      "Behavioural percentiles compare activity with peers. They cannot establish intent.",
+      "Receipt matches check consistency only. All decisions require human review."
+    ]
+  },
+  "evidence": []
+}

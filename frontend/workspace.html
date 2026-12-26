@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-mode="api">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Case workspace — TRACE</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="workspace.css">
+  <script type="module" src="workspace.js"></script>
+</head>
+<body>
+<header class="bar wrap">
+  <a href="./" aria-label="TRACE home" data-brand></a>
+  <span class="mode">Synthetic data only</span>
+  <button class="cases" id="library"><span data-icon="list"></span> Cases</button>
+  <button class="pill" id="export" disabled>Export report <span data-icon="download"></span></button>
+</header>
+<main class="wrap">
+  <div id="loading" role="status">Loading case…</div>
+  <div id="error" role="alert" hidden></div>
+  <div id="case" hidden>
+    <section class="heading">
+      <div><h1></h1><p id="summary"></p></div>
+      <div id="scenario"><span>Credit time · IST</span><div class="switch">
+        <button data-when="early" aria-pressed="true">10:01</button>
+        <button data-when="late" aria-pressed="false">10:03</button>
+      </div></div>
+    </section>
+    <nav aria-label="Case views">
+      <button data-view="graph">Flow map</button>
+      <button data-view="ledger">Transfers</button>
+      <button data-view="activity">Behaviour</button>
+      <button data-view="receipt">Receipts</button>
+    </nav>
+    <section class="panel" id="graph">
+      <div class="explorer">
+        <div class="toolbar"><span id="asof"></span><button id="replay"><span data-icon="play"></span>Replay</button></div>
+        <div class="viewport"><div id="network"></div></div>
+        <label class="timeline">Transfers <input id="progress" type="range" min="1" step="1" value="1"><output id="count" for="progress"></output></label>
+      </div>
+      <aside id="selected" aria-live="polite"></aside>
+    </section>
+    <section id="ledger" class="panel" hidden>
+      <div class="head"><h2>Transfer history</h2><span>Posting time · IST</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>Transfer</th><th>From</th><th>To</th><th>Amount</th><th>Disputed share</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="hint">Each range applies to one transfer. The same money can pass through several transfers, so adding the ranges can count it more than once.</p>
+    </section>
+    <section id="activity" class="panel" hidden>
+      <div class="head"><h2>Account behaviour</h2><span id="peer-count"></span></div>
+      <div class="activity-grid"><div id="profiles"></div><div id="comparison"></div></div>
+      <p class="hint">Anomaly percentiles compare activity with peers. A high value warrants a closer look and cannot establish intent.</p>
+    </section>
+    <section id="receipt" class="panel" hidden>
+      <div class="head"><h2>Check a receipt</h2><span id="storage"></span></div>
+      <div class="receipt-grid">
+        <form id="evidence">
+          <label>Transfer<select name="transaction_id" required></select></label>
+          <label>Receipt ID<input name="receipt_id" placeholder="SALE-001" maxlength="48" pattern="[A-Za-z0-9_\-]+" required></label>
+          <label>Merchant ID<input name="merchant_id" placeholder="TEA" maxlength="48" pattern="[A-Za-z0-9_\-]+" required></label>
+          <label>Amount in rupees<input name="amount" type="number" step="0.01" min="0.01" max="90071992547409" placeholder="20.00" required></label>
+          <label>Payment time · IST<input type="datetime-local" step="1" name="paid_at" required></label>
+          <div class="actions"><button class="pill" type="submit">Check &amp; save</button><button type="button" class="link" id="fill">Fill sample receipt</button></div>
+          <div id="feedback" role="status"></div>
+        </form>
+        <div><h3>Receipt history</h3><div id="history"></div></div>
+      </div>
+      <p class="hint">Checks match the payee, exact amount and time within five minutes. A match alone cannot establish authenticity.</p>
+    </section>
+    <footer><span id="context"></span><a href="./#method">About the method</a></footer>
+  </div>
+</main>
+<dialog id="picker">
+  <div class="head"><h2>Investigations</h2><button class="round" id="dismiss" aria-label="Close cases" data-icon="close"></button></div>
+  <p>Explore a synthetic ledger at either credit time.</p>
+  <div class="sample-links"><a href="?demo=early">₹20 case · 10:01</a><a href="?demo=late">₹20 case · 10:03</a></div>
+  <div id="server-tools">
+    <div class="actions"><button class="pill outline" id="upload">Import ledger <span data-icon="upload"></span></button>
+      <a class="link" href="/api/v1/demo" download="sample.json">Sample JSON</a></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <div id="import-message" role="status"></div>
+    <h3>Saved cases</h3>
+    <div id="saved"></div><button class="link" id="more">More cases</button>
+  </div>
+  <p id="sample-note" hidden>The preview uses two saved TRACE analyses. Receipt checks stay in this browser. <a class="link" href="https://github.com/AgentArcMaster/Trace#run-locally" target="_blank" rel="noopener">Run the API locally</a> to import other synthetic ledgers.</p>
+</dialog>
+</body>
+</html>

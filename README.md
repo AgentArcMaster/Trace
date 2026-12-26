@@ -40,6 +40,20 @@ python -m pip install -r requirements-dev.txt
 python -m uvicorn trace_api.main:app --reload
 ```
 
+Open [TRACE](http://127.0.0.1:8000/) and scroll through the payment story. FastAPI serves the interface and the API together. The fonts, original motion graphics and scripts are bundled locally. There is no frontend build step.
+
+### Walk through an investigation
+
+1. Select **Open workspace** and press **Replay**. Select **TEA** on the flow map and inspect the payment from **ROUTE**.
+2. Switch the credit time from **10:01** to **10:03**. See why **SHOP** disappears and compare the ₹20 transfer under **Transfers**.
+3. Open **Behaviour** and compare **ROUTE** and **TEA** with their peers. The anomaly score and the disputed share answer different questions.
+4. Under **Receipts**, select **CHAI**, use **Fill sample receipt**, then **Check & save**. Fill another sample, change the amount and save again to see the mismatch. **Export report** downloads the case and checks as JSON.
+5. Use **Cases** to reopen a saved investigation or download **Sample JSON** and import a modified synthetic ledger. Use the [API contract](docs/api.md) for the input format.
+
+The standalone preview uses two precomputed demo cases in `frontend/media` and saves receipt checks in browser storage. The local app uses the Python engine and SQLite, including for ledger imports. Keep all inputs synthetic.
+
+### Call the API directly
+
 Open [the interactive API reference](http://127.0.0.1:8000/docs). Choose **POST /api/v1/cases/demo**, click **Try it out**, then **Execute**. Repeat with `late_credit=true` and compare the edges.
 
 Or use a second terminal.
@@ -56,6 +70,8 @@ Use `curl.exe` on Windows PowerShell. No API keys, database server, GPU or exter
 
 | Component | Responsibility |
 | --- | --- |
+| [Landing page](frontend/index.html) | Scrub through a payment story, play the 12-second reel or interact with the two timelines |
+| [Investigation workspace](frontend/workspace.html) | Replay the graph, inspect transfer bounds, compare activity, check receipts and export reports |
 | [Ledger validation](backend/trace_api/models.py) | Checks balances, timestamps, references, IDs and integer paise |
 | [Temporal graph](backend/trace_api/flow.py) | Computes minimum and maximum possible exposure per payment and closing balance |
 | [Behavioural review](backend/trace_api/behaviour.py) | Fits an Isolation Forest against pre-incident peers and reports feature comparisons |
@@ -81,6 +97,6 @@ curl -H "Content-Type: application/json" --data-binary @large.json http://127.0.
 
 The prototype accepts at most 250 connected transfers per investigation. It rejects oversized traces instead of returning incomplete results. See [assumptions and limits](docs/method.md#limits).
 
-## Next milestone
+## Limitations
 
-Build the investigator interface around the [v1 contract](docs/api.md). Start with the case list, a time-ordered graph, account details and a receipt review panel. Document OCR, multi-complaint reconciliation and validation against independently labelled data remain future work.
+Receipts use structured fields. Document OCR, multi-complaint reconciliation and validation against independently labelled data remain future work.

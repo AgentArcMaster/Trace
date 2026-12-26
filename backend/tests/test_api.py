@@ -25,6 +25,36 @@ class APITests(IsolatedAsyncioTestCase):
         self.db = Path(temp.name) / "trace.db"
         self.client = await self.enterAsyncContext(running(self.db))
 
+    async def test_frontend_and_seekable_video(self):
+        home = await self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn('href="workspace.html"', home.text)
+        workspace = await self.client.get("/workspace.html")
+        self.assertIn('data-mode="api"', workspace.text)
+        for name in ("network", "trail"):
+            response = await self.client.get(
+                f"/media/{name}.mp4", headers={"Range": "bytes=0-63"}
+            )
+            self.assertEqual(response.status_code, 206)
+            self.assertEqual(response.headers["content-type"], "video/mp4")
+            self.assertEqual(len(response.content), 64)
+            self.assertEqual(response.content[4:8], b"ftyp")
+
+    async def test_preview_cases_track_demo_ledgers(self):
+        for scenario in ("early", "late"):
+            preview = (await self.client.get(f"/media/{scenario}.json")).json()
+            response = await self.client.post(
+                f"{API}/cases/demo", params={"late_credit": scenario == "late"}
+            )
+            self.assertEqual(response.status_code, 201)
+            actual = response.json()["analysis"]
+            saved = preview["analysis"]
+            self.assertEqual(preview["evidence"], [])
+            self.assertEqual(saved["edges"], actual["edges"])
+            self.assertEqual(saved["peers"], actual["peers"])
+            self.assertEqual({n["id"]: n for n in saved["nodes"]},
+                             {n["id"]: n for n in actual["nodes"]})
+
     async def test_demo_persists_only_investigation(self):
         self.assertEqual((await self.client.get("/health")).json()["status"], "ok")
         schema = (await self.client.get("/openapi.json")).json()

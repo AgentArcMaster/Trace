@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TRACE — Financial forensics</title>
+  <meta name="description" content="Follow a disputed payment through a synthetic ledger, compare account behaviour and check the evidence behind each transfer.">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="media/DMSans_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="media/network.webp" as="image">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="landing.css">
+  <script type="module" src="landing.js"></script>
+</head>
+<body>
+<a class="skip" href="#case">Skip to the sample case</a>
+<header class="nav wrap">
+  <a class="brand" href="#top" aria-label="TRACE home"><span data-brand></span></a>
+  <nav aria-label="Main navigation" id="links">
+    <div class="dropdown">
+      <button aria-expanded="false" aria-controls="platform-menu">Platform <i></i></button>
+      <div class="menu" id="platform-menu" hidden>
+        <a href="#platform">Overview</a><a href="#tracing">Fund tracing</a>
+        <a href="#models">Behavioural AI</a><a href="#checks">Evidence review</a>
+      </div>
+    </div>
+    <a href="#case">Case study</a>
+    <a href="#method">Methodology</a>
+    <div class="dropdown">
+      <button aria-expanded="false" aria-controls="resources-menu">Resources <i></i></button>
+      <div class="menu" id="resources-menu" hidden>
+        <a href="https://github.com/AgentArcMaster/Trace" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://github.com/AgentArcMaster/Trace/blob/main/docs/api.md" target="_blank" rel="noopener">API reference</a>
+        <a href="https://github.com/AgentArcMaster/Trace/blob/main/docs/method.md" target="_blank" rel="noopener">Model notes</a>
+      </div>
+    </div>
+  </nav>
+  <a class="pill enter" href="workspace.html">Open workspace <span data-icon="arrow"></span></a>
+  <button id="mobile-toggle" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false"><span></span><span></span></button>
+</header>
+<main id="top">
+  <section class="hero" aria-label="Introduction">
+    <span id="story" aria-hidden="true"></span>
+    <div class="stage">
+      <div class="orb"><video id="orb" muted loop playsinline preload="auto" poster="media/network.webp" src="media/network.mp4" aria-hidden="true"></video></div>
+      <div class="film"><video id="trail" muted playsinline preload="metadata" src="media/trail.mp4" aria-hidden="true"></video></div>
+      <h1 class="wrap"><span>Follow the money.</span> <span>Protect the innocent.</span></h1>
+      <div class="meta wrap">
+        <div class="intro">
+          <div class="micro"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>AI-powered financial forensics</div>
+          <p>TRACE follows disputed funds across accounts and shows how much could have reached each recipient.</p>
+        </div>
+        <a href="#story" class="dive"><span>Scroll to explore</span><span data-icon="down"></span></a>
+        <div class="play-tools">
+          <button id="motion" class="round" aria-label="Pause motion"><span data-icon="pause"></span></button>
+          <button id="play" class="play" aria-label="Play 12 second reel"><span class="round" data-icon="play"></span> Play reel <small>00:12</small></button>
+        </div>
+      </div>
+      <div class="belt" aria-hidden="true"><div class="roll"></div></div>
+      <div class="titles" aria-hidden="true">
+        <div><small>Synthetic case study</small><strong>₹50,000</strong><span>One disputed transfer.</span></div>
+        <div><small>Across seven accounts</small><strong>₹20</strong><span>One cup of tea.</span></div>
+      </div>
+    </div>
+  </section>
+  <section id="platform" class="wrap section">
+    <div class="split">
+      <h2 class="label">What TRACE does</h2>
+      <div>
+        <p class="lead">A payment can connect a shopkeeper to a fraud investigation. TRACE shows investigators where the money could have gone and what the records can actually prove.</p>
+        <a class="pill outline" href="workspace.html">Explore the workspace <span data-icon="arrow"></span></a>
+      </div>
+    </div>
+    <div id="features"></div>
+  </section>
+  <section id="case" class="wrap case section" aria-labelledby="case-title">
+    <div class="study">
+      <h2 class="label">Synthetic case study</h2>
+      <h3 id="case-title">The ₹20 payment</h3>
+      <p>An account starts with ₹10,000 and receives a disputed ₹50,000. It pays a shop at 10:02 and forwards ₹50,000 at 10:04. Three minutes later, the recipient buys tea for ₹20.</p>
+      <p>Change the arrival time to see which payments could contain the disputed funds.</p>
+      <fieldset>
+        <legend>Disputed credit arrives at</legend>
+        <div class="switch">
+          <button data-credit="early" aria-pressed="true">10:01</button>
+          <button data-credit="late" aria-pressed="false">10:03</button>
+        </div>
+      </fieldset>
+      <a class="pill" id="inspect" href="workspace.html?demo=early">Inspect this case <span data-icon="arrow"></span></a>
+    </div>
+    <div class="diagram" aria-live="polite">
+      <div class="figure-head"><span data-brand></span><span>Disputed share · INR</span></div>
+      <svg viewBox="0 0 600 368" role="img" aria-label="Payment paths from a disputed credit to a shop, two accounts and a tea stall">
+        <g fill="none" class="lines">
+          <path class="store-line" d="M102 181 C196 181 165 64 260 64"/>
+          <path d="M102 181 C196 181 165 233 260 233"/>
+          <path d="M260 233 C390 233 372 76 492 76"/>
+          <path d="M260 233 C390 233 372 190 492 190"/>
+          <path d="M260 233 C390 233 372 306 492 306"/>
+        </g>
+        <g class="points"><circle cx="102" cy="181" r="8"/><circle class="store-line" cx="260" cy="64" r="7"/><circle cx="260" cy="233" r="7"/><circle cx="492" cy="76" r="6"/><circle cx="492" cy="190" r="6"/><circle cx="492" cy="306" r="7"/></g>
+        <g text-anchor="middle">
+          <text x="90" y="152">Hub</text><text x="90" y="218">₹50,000</text>
+          <text x="260" y="34">Shop</text><text x="260" y="99" id="store-val">₹0 – ₹10,000</text>
+          <text x="260" y="206">Route</text><text x="260" y="270" id="route-val">₹40,000 – ₹50,000</text>
+          <text x="492" y="50">Account A</text><text x="492" y="108" id="a-val">₹19,980 – ₹29,980</text>
+          <text x="492" y="164">Account B</text><text x="492" y="222" id="b-val">₹10,000 – ₹20,000</text>
+          <text x="492" y="280">Tea stall</text><text x="492" y="340" id="tea-val">₹0 – ₹20</text>
+        </g>
+      </svg>
+      <div class="caption">The account could have used its existing balance for the shop payment.</div>
+    </div>
+  </section>
+  <section id="method" class="light wrap section">
+    <div class="split">
+      <h2 class="label">Methodology</h2>
+      <h3>Where the evidence ends.</h3>
+    </div>
+    <div class="qa">
+      <details open><summary>Why show a range?</summary><p>When money mixes, several explanations can fit the same ledger. TRACE calculates the smallest and largest disputed amount that could have passed through each payment. The highest amounts can come from different scenarios, so adding them would overstate the total.</p></details>
+      <details><summary>What does the AI flag?</summary><p>An Isolation Forest compares account activity with a group of peers. A high percentile means the pattern is unusual. A reviewer still needs to check the circumstances. TRACE withholds a score when there is too little history.</p></details>
+      <details><summary>Can a receipt clear an account?</summary><p>A matching receipt supports the details of a payment. TRACE checks the recipient, amount and time. A human reviewer must assess the document’s authenticity and the context of the sale.</p></details>
+      <details><summary>Does TRACE access real bank accounts?</summary><p>No. This prototype uses synthetic records. It has no banking connection and cannot freeze an account or release funds.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <div class="footer-inner"><h2>Investigate a payment.</h2><a class="pill" href="workspace.html">Open workspace <span data-icon="arrow"></span></a></div>
+  <div class="end"><a href="#top" aria-label="TRACE home" data-brand></a><span>Synthetic data only</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<dialog id="cinema" aria-label="TRACE motion reel">
+  <button class="round close" aria-label="Close reel" autofocus data-icon="close"></button>
+  <video id="screen" muted playsinline preload="none"></video>
+  <div class="film-title"></div>
+  <div class="reel-controls">
+    <button class="round" id="reel-toggle" aria-label="Pause reel" data-icon="pause"></button>
+    <input type="range" aria-label="Reel position" min="0" max="12" step=".01" value="0">
+    <span id="clock">00:00 / 00:12</span>
+    <button class="round" id="expand" aria-label="Toggle full screen" data-icon="expand"></button>
+  </div>
+</dialog>
+</body>
+</html>
