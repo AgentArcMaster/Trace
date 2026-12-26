@@ -1,6 +1,8 @@
 export const $ = selector => document.querySelector(selector)
 export const all = selector => [...document.querySelectorAll(selector)]
 const paths = {
+  focus:'M3 12h4m10 0h4M12 3v4m0 10v4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M11 12h2',
+  branch:'M6 17V7m0 10q0-5 6-5t6-5M4 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   arrow:'M4 12h16m-7-7 7 7-7 7', down:'M12 3v18m-7-7 7 7 7-7',
   pause:'M9 6v12M15 6v12', play:'M8 5v14l11-7Z',
   close:'m5 5 14 14M5 19 19 5', plus:'M12 4v16M4 12h16', minus:'M4 12h16',

@@ -110,6 +110,21 @@ class APITests(IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get(f"{API}/cases/missing")).status_code, 404)
         self.assertEqual((await self.client.get(f"{API}/cases?limit=0")).status_code, 422)
 
+    async def test_scenario_does_not_change_original(self):
+        record = (await self.client.post(f"{API}/cases/demo")).json()
+        payload = (await self.client.get(f"{API}/demo")).json()
+        payload["transactions"][-1]["amount_paise"] = 1450
+        payload["disputed_paise"] //= 2
+        result = await self.client.post(f"{API}/analyse", json=payload)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["analysis"]["edges"][-1]["amount_paise"], 1450)
+        self.assertEqual(result.json()["summary"]["disputed_paise"], 2500000)
+        payload["transactions"][-1]["amount_paise"] = 2001
+        self.assertEqual((await self.client.post(f"{API}/analyse", json=payload)).status_code, 422)
+        self.assertEqual((await self.client.get(f"{API}/cases")).json(), [record["summary"]])
+        original = await self.client.get(f"{API}/cases/{record['summary']['id']}")
+        self.assertEqual(original.json(), record)
+
     async def test_late_credit(self):
         response = await self.client.post(f"{API}/cases/demo?late_credit=true")
         self.assertEqual(response.status_code, 201)

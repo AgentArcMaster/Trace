@@ -4,7 +4,7 @@
 
 A customer pays ₹20 for tea. Later, the payment appears in a fraud investigation. How much of the disputed money could have reached the stall? Does the shop's activity warrant a closer look? What does the receipt support?
 
-TRACE answers those questions separately. Its Python API reconstructs a single disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review.
+TRACE answers those questions separately. Its investigation workspace reconstructs a single disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review.
 
 [Run locally](#run-locally) · [Try the case](#try-the-case) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
 
@@ -50,7 +50,19 @@ Open [TRACE](http://127.0.0.1:8000/) and scroll through the payment story. FastA
 4. Under **Receipts**, select **CHAI**, use **Fill sample receipt**, then **Check & save**. Fill another sample, change the amount and save again to see the mismatch. **Export report** downloads the case and checks as JSON.
 5. Use **Cases** to reopen a saved investigation or download **Sample JSON** and import a modified synthetic ledger. Use the [API contract](docs/api.md) for the input format.
 
-The standalone preview uses two precomputed demo cases in `frontend/media` and saves receipt checks in browser storage. The local app uses the Python engine and SQLite, including for ledger imports. Keep all inputs synthetic.
+### Investigate a different outcome
+
+- **Flow map** supports dragging accounts, panning and zooming. Select **Focus** to isolate direct neighbours, **Expand** to show the rest, or reset the map. The arrows beside the replay slider step one transfer at a time.
+- **Exposure** colours accounts by their maximum disputed balance at ledger close, as a fraction of the original dispute. The map still reveals connections in posting order. Colours describe money, never culpability.
+- Select **TEA → Explain range**. Read down each column to see one complete allocation that achieves the low or high amount on that payment. The high example for one transfer may assign a lower amount to another.
+- Choose **What if? → Move credit to 10:03 → Recalculate**. Compare transfers and final balances, then restore the original or save the scenario separately. You can also change posting amounts, timestamps and the disputed portion. An overdraw or an ambiguous posting order stops the run.
+- **Download ledger** keeps a reusable scenario input. **Export report** preserves the analysis and any unsaved scenario edits. Raw uploaded ledgers stay out of saved case snapshots. Reimport the ledger to run additional calculations after leaving the page. Evidence stays with its original case.
+
+### Two ways to run TRACE
+
+The local FastAPI service uses SciPy, scikit-learn and SQLite. The private hosted app runs a [JavaScript service](hosted/worker.mjs) that recalculates each new investigation on demand and stores snapshots and receipt checks in the browser. Hosted inputs go to the service for processing. Use synthetic data only. Hosted limits are 3 MB, 2,000 accounts, 10,000 transfers and 250 connected transfers per ledger. Use ISO timestamps with an offset and up to millisecond precision there.
+
+The two solvers use independent algorithms for the same financial bounds. The hosted Isolation Forest uses its own seeded trees, so exact anomaly percentiles and review flags can differ. The small JSON files in `frontend/media` are regression fixtures and never supply live case results.
 
 ### Call the API directly
 
@@ -88,7 +100,14 @@ python -m unittest discover -s tests -v
 
 Tests compare the graph solver against every feasible allocation on 150 small generated ledgers. They also cover split and rejoined payments, reversals, partial disputes, sparse histories, evidence conflicts and persistence.
 
-Generate a larger input with 10,000 synthetic accounts and 100,000 transactions. The disputed path has six transfers. The rest provide background activity.
+With Node.js 22.13+ available, the Python suite also runs the [cross-engine tests](backend/tests/test_hosted.py). These compare the two solvers on 153 ledgers and verify that each example allocation conserves disputed funds after every posting. To test the packaged hosted service, run these commands from the repository root.
+
+```sh
+node hosted/build.mjs
+node --test tests/worker.test.mjs
+```
+
+From `backend`, generate a larger local input with 10,000 synthetic accounts and 100,000 transactions. The disputed path has six transfers. The rest provide background activity.
 
 ```sh
 python -m trace_api.demo --large --output large.json

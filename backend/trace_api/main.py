@@ -51,13 +51,18 @@ def create_app(database: Path | None = None) -> FastAPI:
         """Return a deterministic request body for POST /api/v1/cases."""
         return demo(late_credit=late_credit)
 
+    @api.post("/analyse", tags=["Investigations"])
+    def analyse(ledger: Ledger) -> Case:
+        """Calculate a what-if result without changing the case database."""
+        try:
+            return investigate(ledger)
+        except TraceTooLarge as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
     @api.post("/cases", status_code=201, tags=["Investigations"])
     def create_case(ledger: Ledger) -> Case:
         """Analyse a complete synthetic ledger and save the resulting snapshot."""
-        try:
-            case = investigate(ledger)
-        except TraceTooLarge as error:
-            raise HTTPException(status_code=422, detail=str(error)) from error
+        case = analyse(ledger)
         store.create(case)
         return case
 

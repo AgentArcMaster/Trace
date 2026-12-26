@@ -31,6 +31,14 @@ The source edge always carries the entire disputed amount. An emptied account ha
 
 The independent [test oracle](../backend/tests/test_flow.py) enumerates every feasible allocation of disputed paise for small ledgers. It checks the graph results on 150 generated cases as well as an explicit split, merge and return.
 
+## Example histories
+
+The [JavaScript solver](../frontend/flow.mjs) first routes the whole dispute through the time-expanded graph. It then holds one transfer aside and looks for ways to reroute the existing flow. To increase the disputed amount on a transfer from u to v, it finds residual capacity from v back to u, limited by the unused capacity of that transfer. To decrease it, it searches from u to v instead, limited by the amount already on the transfer. The search excludes both directions of the target arc.
+
+The changes form a circulation, so every account state stays balanced. Any two feasible allocations differ by a circulation. Exhausting these paths therefore produces the two endpoints. **Explain range** displays the full payment allocation at each endpoint after verifying the selected bounds against the case. Each column is one possible history. Neither establishes the actual origin of a payment.
+
+The exposure map uses the upper bound on each account’s disputed closing balance. A zero balance at close can follow a large incoming and outgoing transfer. Use the Payments view to inspect that movement.
+
 ## Behavioural context
 
 TRACE fits a seeded Isolation Forest to activity before the incident. It excludes the source sender and all traced recipients from the reference group. The candidate history runs through the end of the submitted ledger. At least 32 peers and five incoming payments per eligible account are required. Smaller samples produce explicit abstentions.
@@ -46,6 +54,8 @@ The timing feature consumes the oldest eligible credits first and counts each un
 
 A percentile of 95 means 95% of reference accounts scored as less unusual. TRACE labels the top 5% for review. The feature comparisons show observed values and peer medians. They describe context, without claiming to be model feature attributions.
 
+The hosted service fits 100 seeded isolation trees using up to 256 peers per tree and ranks average isolation path lengths. Scikit-learn and the hosted service use different sampling implementations. Percentiles and threshold decisions may vary between runtimes even on the same ledger. This has no effect on financial bounds.
+
 The single reference group mixes business types and is sensitive to sample composition. For example, changing the demo population can move an ordinary merchant across the review threshold without any change in the disputed transfers. Evaluate false positives on independently labelled, time-separated cases before interpreting any threshold in practice.
 
 ## Limits
@@ -53,4 +63,4 @@ The single reference group mixes business types and is sensitive to sample compo
 - One dispute per run. TRACE cannot coordinate claims across cases, reconcile partial bank feeds or infer missing transfers.
 - Up to 10,000 accounts, 100,000 ledger records, 250 connected payments including the source and ₹2 crore per dispute. The last limit keeps the graph capacities within signed 32-bit integers. The solver runs up to two flow queries per traced payment and terminal account.
 - Local SQLite snapshots contain the traced transactions, closing balances, analysis and submitted receipt fields. They omit the raw background ledger. Retain your synthetic input separately if you want to replay it.
-- This single-user prototype has no access control, document authentication, encryption at rest or banking integration. Keep it local and use synthetic data only.
+- The local API has no access control. Keep it on localhost. The private hosted version processes synthetic ledgers on the server and saves snapshots in browser storage. Neither mode authenticates documents or connects to a bank.

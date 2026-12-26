@@ -10,6 +10,7 @@ The development server exposes [OpenAPI](http://127.0.0.1:8000/openapi.json) and
 | --- | --- | --- |
 | GET | `/health` | Process status and version |
 | GET | `/api/v1/demo` | Synthetic ledger suitable for case creation |
+| POST | `/api/v1/analyse` | Computes a complete case with HTTP 200 and no database write |
 | POST | `/api/v1/cases/demo` | Runs the built-in ledger and saves a new case |
 | POST | `/api/v1/cases` | Analyses a submitted ledger and saves a new case |
 | GET | `/api/v1/cases` | Newest summaries first, with `limit` (1–100) and `offset` |
@@ -18,6 +19,10 @@ The development server exposes [OpenAPI](http://127.0.0.1:8000/openapi.json) and
 | GET | `/api/v1/cases/{id}/report` | Downloads the same case as a JSON attachment |
 
 Both demo routes accept `?late_credit=true`. Each case creation returns HTTP 201 and a new `summary.id`. Supply this ID in subsequent case routes.
+
+The what-if editor submits a revised ledger to `/api/v1/analyse`. It uses the same validation and analysis as case creation. Its temporary ID is for the response only. Save a scenario via `POST /api/v1/cases` with the revised ledger to obtain a persistent local ID. Receipts are never copied across scenarios.
+
+The hosted Worker implements the stateless `GET /api/v1/demo` and `POST /api/v1/analyse` endpoints. The hosted client handles saved cases, evidence checks and report downloads in the browser. See [runtime differences](../README.md#two-ways-to-run-trace).
 
 ## Create a case
 

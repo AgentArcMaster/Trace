@@ -12,6 +12,7 @@ data/
 .DS_Store
 node_modules/
 .next/
+dist/
 
 # Generated demo fixture
 /backend/large.json

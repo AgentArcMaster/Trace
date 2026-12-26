@@ -1,10 +1,11 @@
 import { $, all, money, range, time, icon } from './common.js'
-import { drawGraph } from './graph.js'
-import { api, loadCase, preview, attach, download } from './cases.js'
+import { drawGraph, resetMap } from './graph.js'
+import { edit, compare, explain } from "./review.js"
+import { create, listCases, loadCase, hosted, attach, download } from './cases.js'
 
 const params=new URLSearchParams(location.search)
 const when=params.get('demo')==='late'?'late':'early'
-const id=params.get('case')
+let id=params.get('case')
 const progress=$('#progress'), network=$('#network'), picker=$('#picker')
 const form=$('#evidence'), fields=form.elements
 const features={
@@ -17,6 +18,7 @@ const statuses={review:'Review',typical:'Typical',insufficient_history:'Limited 
 const labels={merchant_id:'recipient',amount_paise:'amount',paid_at:'payment time'}
 const views=all('[data-view]').map(b=>b.dataset.view)
 const panel=views.includes(params.get('panel'))?params.get('panel'):'graph'
+let ledger,original,source,scenario
 let record, edges, nodes, selected, timer, view
 const node=id=>nodes.find(a=>a.id===id)
 const status=a=>a.behaviour?statuses[a.behaviour.status]:'Source account'
@@ -44,18 +46,22 @@ function switchView(next){
 function choose(key,keyboard=false){
   stop()
   selected=key
-  renderGraph()
+  renderGraph(true)
   if(keyboard)$('#network .selected').focus({preventScroll:true})
 }
-function renderGraph(){
+function renderGraph(reveal=false){
   const slice=edges.slice(0,+progress.value)
   const latest=slice.at(-1)
   text('#count',slice.length+' / '+edges.length)
-  text('#asof',time(latest.posted_at)+' IST · Amounts received')
-  drawGraph(network,slice,selected,choose)
+  text('#asof',time(latest.posted_at)+' IST')
+  $('#prev').disabled=slice.length===1
+  $('#next').disabled=slice.length===edges.length
+  $('#replay').disabled=edges.length<2
+  drawGraph({edges:slice,selected,choose,nodes,dispute:record.summary.disputed_paise,reveal})
   const account=node(selected)
   const related=slice.filter(e=>e.sender===selected||e.recipient===selected)
   const info=$('#selected')
+  info.scrollTop=0
   info.replaceChildren()
   function line(type,cls,value){
     const el=document.createElement(type)
@@ -64,7 +70,7 @@ function renderGraph(){
     info.append(el)
     return el
   }
-  line('div','eyebrow','Selected account')
+  line('div','eyebrow','Account details')
   line('h2','',selected)
   line('div','eyebrow','Disputed funds at ledger close')
   line('div','stat',range(account.retained))
@@ -74,27 +80,43 @@ function renderGraph(){
     row.firstChild.textContent=label
     row.lastChild.textContent=value
   }
+  const b=account.behaviour
+  if(b?.anomaly_percentile!=null)
+    line('div','insight','More unusual than '+b.anomaly_percentile.toFixed(1)+'% of peers.')
+  const evidence=record.evidence.filter(item=>related.some(e=>e.id===item.transaction_id))
+  if(evidence.length){
+    const problems=evidence.filter(item=>item.mismatches.length).length
+    line('button','link',evidence.length+' receipt checks · '+problems+' mismatches').onclick=()=>switchView('receipt')
+  }
   line('button','link','Inspect behaviour').onclick=()=>switchView('activity')
   line('hr','','')
   line('div','eyebrow','Connected transfers · '+related.length)
-  for(const edge of related){
+  for(const edge of [...related].reverse()){
     const incoming=edge.recipient===selected
-    const btn=line('button','connection','')
     const peer=incoming?edge.sender:edge.recipient
-    btn.textContent=(incoming?'From ':'To ')+peer
+    const btn=line('button','connection',(incoming?'From ':'To ')+peer)
     const amount=document.createElement('span')
     amount.textContent=money(edge.amount_paise)
     btn.append(amount)
     btn.onclick=()=>choose(peer)
+    line('div','detail-info',time(edge.posted_at)+' IST · '+range(edge.exposure)+' disputed')
+    const controls=line('div','transfer-actions','')
+    function action(name,fn){
+      const btn=document.createElement('button')
+      btn.textContent=name;btn.onclick=fn;controls.append(btn)
+    }
+    action('Explain range',()=>{stop();explain(ledger,record,edge)})
+    action('Edit',()=>simulate(edge.id))
+    if(!scenario)action('Receipt',()=>openReceipt(edge))
   }
-  const received=related.filter(e=>e.recipient===selected)
-  if(received.length)line('button','link','Check a receipt').onclick=()=>openReceipt(received.at(-1))
 }
 function advance(){
   selected=edges[+progress.value-1].recipient
-  renderGraph()
+  renderGraph(true)
   if(+progress.value===edges.length)stop()
 }
+$('#prev').onclick=()=>{stop();progress.stepDown();advance()}
+$('#next').onclick=()=>{stop();progress.stepUp();advance()}
 progress.oninput=()=>{stop();advance()}
 $('#replay').onclick=()=>{
   if(timer)return stop()
@@ -107,16 +129,23 @@ const resize=new ResizeObserver(()=>{if(view==='graph')renderGraph()})
 resize.observe($('.viewport'))
 
 function renderTable(){
-  $('tbody').replaceChildren()
+  const body=$('#ledger tbody')
+  body.replaceChildren()
   for(const e of edges){
-    const row=$('tbody').insertRow()
+    const row=body.insertRow()
     for(const val of [time(e.posted_at),e.id,e.sender,e.recipient,money(e.amount_paise),range(e.exposure)])
       row.insertCell().textContent=val
-    const button=document.createElement('button')
-    button.textContent='Check receipt'
-    button.className='link'
-    button.onclick=()=>openReceipt(e)
-    row.insertCell().append(button)
+    const cell=row.insertCell()
+    function action(name,fn){
+      const button=document.createElement('button')
+      button.textContent=name
+      button.className='link'
+      button.onclick=fn
+      cell.append(button)
+    }
+    action('Explain',()=>explain(ledger,record,e))
+    action('What if?',()=>simulate(e.id))
+    if(!scenario)action('Check receipt',()=>openReceipt(e))
   }
 }
 function renderProfiles(){
@@ -219,7 +248,7 @@ let offset=0
 async function list(){
   $('#more').disabled=true
   try{
-    const rows=await api('?offset='+offset+'&limit=20')
+    const rows=await listCases(offset)
     if(!rows.length && !offset)text('#saved','No saved investigations.')
     for(const s of rows){
       const link=document.createElement('a')
@@ -236,12 +265,12 @@ async function list(){
   }catch(err){text('#saved',err.message)}
   finally{$('#more').disabled=false}
 }
-$('#server-tools').hidden=preview
-$('#sample-note').hidden=!preview
+const pickerNote=hosted?'Live hosted analysis · Synthetic ledgers only · Up to 10,000 transfers / 3 MB. Snapshots stay in this browser.':'Local analysis · Synthetic ledgers only. Snapshots are stored in SQLite.'
+text('#sample-note',pickerNote)
 $('#library').onclick=()=>{
   stop()
   picker.showModal()
-  if(!preview){offset=0;$('#saved').replaceChildren();list()}
+  offset=0;$('#saved').replaceChildren();list()
 }
 $('#more').onclick=list
 $('#dismiss').onclick=()=>picker.close()
@@ -252,23 +281,73 @@ $('#file').onchange=async e=>{
   $('#upload').disabled=true
   try{
     text('#import-message','Analysing ledger…')
-    if(file.size>50000000)throw Error('Choose a JSON ledger under 50 MB.')
-    const data=await api('',JSON.parse(await file.text()))
-    location.href='?case='+encodeURIComponent(data.summary.id)
-  } catch(err){text('#import-message',err.message)}
+    if(file.size>(hosted?3000000:50000000))throw Error('Choose a JSON ledger under '+(hosted?3:50)+' MB.')
+    const input=JSON.parse(await file.text())
+    const data=await create(input)
+    picker.close()
+    saved(data,input)
+    text('#import-message','')
+  }catch(err){text('#import-message',err.message)}
   finally{e.target.value='';$('#upload').disabled=false}
 }
 
-async function init(){
-  if(id && !/^[a-f0-9]{32}$/.test(id))throw Error('Unknown case ID. Choose a case from the Cases menu.')
-  record=await loadCase(id,when)
+function saved(data,input){
+  input.transactions.sort((a,b)=>Date.parse(a.posted_at)-Date.parse(b.posted_at))
+  $('#error').hidden=true
+  id=data.summary.id
+  history.replaceState(null,'','?case='+id)
+  original=data
+  source=input
+  scenario=null
+  present(data,input,'graph')
+}
+function simulate(key){
+  stop()
+  edit(ledger,record,(revised,result,change)=>{
+    scenario={original_case:original.summary.id,edits:[...(scenario?.edits||[]),change]}
+    present(result,revised,'graph',selected)
+    compare(original,record)
+  },key)
+}
+$('#simulate').onclick=()=>simulate()
+$('#compare').onclick=()=>compare(original,record)
+$('#export-input').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(ledger,null,2)],{type:'application/json'}))
+  link.download='trace-scenario-ledger.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+$('#restore').onclick=()=>{
+  scenario=null
+  present(original,source,'graph',selected)
+}
+$('#save-case').onclick=async()=>{
+  const trigger=$('#save-case')
+  const input={...ledger,title:('What-if · '+ledger.title).slice(0,100)}
+  const current=scenario
+  trigger.disabled=true
+  try{
+    const data=await create(input)
+    if(current===scenario)saved(data,input)
+  }catch(err){text('#save-error',err.message)}
+  finally{trigger.disabled=false}
+}
+
+function present(data,input,initial,preferred){
+  stop()
+  resetMap()
+  record=data;ledger=input
   ;({edges,nodes}=record.analysis)
   const {summary:s}=record
   text('h1',s.title)
   text('#summary',money(s.disputed_paise)+' disputed · '+s.accounts+' accounts · '+s.transfers+' transfers')
-  text('#storage',preview?'Saved in this browser':'Saved in the local case file')
-  text('#context',preview?'Synthetic preview · Two saved analyses · Receipt checks stay in this browser':'Synthetic ledger · Local API · Human review required')
-  $('#scenario').hidden=!!id
+  text('#storage',scenario?'Save this scenario to attach evidence':hosted?'Saved in this browser':'Saved in the local case file')
+  text('#context',(hosted?'Hosted analysis':'Local API')+' · Synthetic ledger · Human review required')
+  $('#scenario').hidden=!!id||!!scenario
+  $('#changes').hidden=!scenario
+  text('#change-summary',scenario?.edits.map(item=>item.label).join(' / ')||'')
+  text('#save-error','')
   for(const btn of all('[data-when]')){
     btn.setAttribute('aria-pressed',String(btn.dataset.when===when))
     btn.onclick=()=>{if(btn.dataset.when!==when)location.href='?demo='+btn.dataset.when+'&panel='+view}
@@ -276,18 +355,28 @@ async function init(){
   for(const b of all('[data-view]'))b.onclick=()=>switchView(b.dataset.view)
   progress.max=edges.length
   progress.value=edges.length
-  selected=panel==='activity'?(nodes.find(n=>n.behaviour?.status==='review')?.id||edges.at(-1).recipient):edges.at(-1).recipient
+  const flagged=nodes.find(n=>n.behaviour?.status==='review')?.id
+  selected=node(preferred)?preferred:initial==='activity'&&flagged?flagged:edges.at(-1).recipient
+  form.reset()
+  fields.transaction_id.replaceChildren()
   for(const edge of edges){
     fields.transaction_id.add(new Option(edge.id+' · '+edge.recipient+' · '+money(edge.amount_paise),edge.id))
   }
   fields.transaction_id.value=edges.at(-1).id
+  text('#feedback','')
   $('#fill').hidden=!!id
+  for(const control of Array.from(form.elements))control.disabled=!!scenario
   $('#export').disabled=false
-  $('#export').onclick=()=>download(record)
+  $('#export').onclick=()=>download(record,scenario)
   $('#case').hidden=false
   renderTable()
   renderReceipts()
-  switchView(panel)
+  switchView(initial)
+}
+async function init(){
+  if(id && !/^[a-f0-9]{32}$/.test(id))throw Error('Unknown case ID. Choose a case from the Cases menu.')
+  ;({record:original,ledger:source}=await loadCase(id,when))
+  present(original,source,panel)
 }
 init().catch(err=>{
   $('#error').hidden=false

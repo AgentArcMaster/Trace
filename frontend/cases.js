@@ -1,60 +1,88 @@
-// The privately hosted preview replays two snapshots exported by the Python engine.
-// With FastAPI, every investigation and receipt is processed on the server.
-export const preview=document.documentElement.dataset.mode==='preview'
-const key=id=>'trace:receipts:'+id
+// Local snapshots use SQLite. The private Worker is stateless, so only its
+// case summaries, trace results and receipt checks are saved in this browser.
+export const hosted=document.documentElement.dataset.mode==='hosted'
+const prefix='trace:v3:case:'
+const key=id=>prefix+id
 
-export async function api(path,body) {
+async function request(path,body){
   const options=body===undefined?{}:{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
   }
-  const res=await fetch('/api/v1/cases'+path,options)
-  if(!res.headers.get('content-type')?.includes('application/json'))
-    throw Error('Start the TRACE API to load this case.')
-  const data=await res.json()
-  if(!res.ok)throw Error(Array.isArray(data.detail)?
-    data.detail.map(item=>item.msg).join(' · '):data.detail||'Request failed')
+  const response=await fetch('/api/v1/'+path,options)
+  if(!response.headers.get('content-type')?.includes('application/json'))
+    throw Error('Could not reach the TRACE analysis service. Reload the workspace.')
+  const data=await response.json()
+  if(!response.ok)throw Error(Array.isArray(data.detail)?
+    data.detail.map(item=>item.msg).join(' · '):data.detail||'Analysis failed.')
   return data
 }
 
+function save(record){
+  try{localStorage.setItem(key(record.summary.id),JSON.stringify(record))}
+  catch{throw Error('Browser storage unavailable or full. Export existing cases before clearing space.')}
+  return record
+}
+
+export const calculate=ledger=>request('analyse',ledger)
+export async function create(ledger){
+  if(hosted)return save(await calculate(ledger))
+  return request('cases',ledger)
+}
+async function snapshot(id){
+  if(!hosted)return request('cases/'+id)
+  const row=localStorage.getItem(key(id))
+  if(!row)throw Error('Case unavailable in this browser. Choose another case.')
+  return JSON.parse(row)
+}
+
+export async function listCases(offset){
+  if(!hosted)return request('cases?offset='+offset+'&limit=20')
+  return Object.keys(localStorage).filter(k=>k.startsWith(prefix))
+    .map(k=>JSON.parse(localStorage.getItem(k)).summary)
+    .sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(offset,offset+20)
+}
+
+// Demo ledgers can be reconstructed. Never write a raw upload to storage.
 export async function loadCase(id,when){
-  if(preview){
-    const response=await fetch('media/'+when+'.json')
-    if(!response.ok)throw Error('The sample could not be loaded.')
-    const record=await response.json()
-    record.evidence=JSON.parse(localStorage.getItem(key(record.summary.id))||'[]')
-    return record
+  const demoKey=timing=>'trace:demo:v3:'+(hosted?'host:':'local:')+timing
+  if(id){
+    const record=await snapshot(id)
+    const source=['early','late'].find(t=>sessionStorage.getItem(demoKey(t))===id)
+    return {record,ledger:source?await request('demo?late_credit='+(source==='late')):null}
   }
-  if(id)return api('/'+encodeURIComponent(id))
-  const cacheKey='trace:demo:'+when
-  const cached=sessionStorage.getItem(cacheKey)
+  const ledger=await request('demo?late_credit='+(when==='late'))
+  const cached=sessionStorage.getItem(demoKey(when))
   if(cached){
-    try{return await api('/'+cached)}catch{sessionStorage.removeItem(cacheKey)}
+    try{return {record:await snapshot(cached),ledger}}catch{sessionStorage.removeItem(demoKey(when))}
   }
-  const data=await api('/demo?late_credit='+(when==='late'),{})
-  sessionStorage.setItem(cacheKey,data.summary.id)
-  return data
+  const record=await create(ledger)
+  sessionStorage.setItem(demoKey(when),record.summary.id)
+  return {record,ledger}
 }
 
 export async function attach(record,input) {
-  if(!preview)return api('/'+record.summary.id+'/evidence',input)
+  if(!hosted)return request('cases/'+record.summary.id+'/evidence',input)
   const tx=record.analysis.edges.find(e=>e.id===input.transaction_id)
-  const receipts=JSON.parse(localStorage.getItem(key(record.summary.id))||'[]')
+  const receipts=(await snapshot(record.summary.id)).evidence
   if(receipts.some(item=>item.receipt_id===input.receipt_id))throw Error('Receipt already recorded in this case.')
   const mismatches=[]
   if(input.merchant_id!==tx.recipient)mismatches.push('merchant_id')
   if(input.amount_paise!==tx.amount_paise)mismatches.push('amount_paise')
   if(Math.abs(Date.parse(input.paid_at)-Date.parse(tx.posted_at))>300000)mismatches.push('paid_at')
   const evidence={...input,checked_at:new Date().toISOString(),mismatches}
-  localStorage.setItem(key(record.summary.id),JSON.stringify([...receipts,evidence]))
+  save({...record,evidence:[...receipts,evidence]})
   record.evidence=receipts
   return evidence
 }
 
-export async function download(record) {
-  const blob=preview?new Blob([JSON.stringify(record,null,2)],{type:'application/json'}):null
+export function download(record,scenario) {
+  const local=hosted||!!scenario
   const link=document.createElement('a')
-  link.href=preview?URL.createObjectURL(blob):'/api/v1/cases/'+record.summary.id+'/report'
-  link.download='trace-'+record.summary.id+'.json'
+  if(local){
+    const report=scenario?{...record,simulation:scenario}:record
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+  }else link.href='/api/v1/cases/'+record.summary.id+'/report'
+  link.download='trace-'+(scenario?'what-if-':'')+record.summary.id+'.json'
   link.click()
-  if(preview)setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+  if(local)setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
