@@ -3,6 +3,7 @@ name: TRACE checks
 on:
   push:
     paths:
+      - 'shared/**'
       - 'backend/**'
       - 'frontend/**'
       - 'hosted/**'
@@ -10,6 +11,7 @@ on:
       - '.github/workflows/backend.yml'
   pull_request:
     paths:
+      - 'shared/**'
       - 'backend/**'
       - 'frontend/**'
       - 'hosted/**'

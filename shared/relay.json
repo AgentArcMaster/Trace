@@ -1,0 +1,87 @@
+{
+  "title": "The ₹90,000 relay",
+  "source_id": "CREDIT",
+  "disputed_paise": 9000000,
+  "opening_balances_paise": {
+    "ORIGIN": 9000000,
+    "HUB": 0,
+    "R1": 0,
+    "POOL": 0,
+    "R2": 0,
+    "R3": 0,
+    "EAST": 0,
+    "WEST": 0
+  },
+  "transactions": [
+    {
+      "id": "CREDIT",
+      "sender": "ORIGIN",
+      "recipient": "HUB",
+      "amount_paise": 9000000,
+      "posted_at": "2026-01-20T10:01:00+05:30"
+    },
+    {
+      "id": "SEND_1",
+      "sender": "HUB",
+      "recipient": "R1",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-20T10:01:10+05:30"
+    },
+    {
+      "id": "SEND_2",
+      "sender": "HUB",
+      "recipient": "R2",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-20T10:01:20+05:30"
+    },
+    {
+      "id": "SEND_3",
+      "sender": "HUB",
+      "recipient": "R3",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-20T10:01:30+05:30"
+    },
+    {
+      "id": "PASS_1",
+      "sender": "R1",
+      "recipient": "POOL",
+      "amount_paise": 2970000,
+      "posted_at": "2026-01-20T10:01:37+05:30"
+    },
+    {
+      "id": "PASS_2",
+      "sender": "R2",
+      "recipient": "POOL",
+      "amount_paise": 2970000,
+      "posted_at": "2026-01-20T10:01:44+05:30"
+    },
+    {
+      "id": "PASS_3",
+      "sender": "R3",
+      "recipient": "POOL",
+      "amount_paise": 2970000,
+      "posted_at": "2026-01-20T10:01:51+05:30"
+    },
+    {
+      "id": "LEG_1",
+      "sender": "POOL",
+      "recipient": "EAST",
+      "amount_paise": 6000000,
+      "posted_at": "2026-01-20T10:02:02+05:30"
+    },
+    {
+      "id": "LEG_2",
+      "sender": "EAST",
+      "recipient": "WEST",
+      "amount_paise": 5950000,
+      "posted_at": "2026-01-20T10:02:13+05:30"
+    },
+    {
+      "id": "RETURN",
+      "sender": "WEST",
+      "recipient": "POOL",
+      "amount_paise": 5850000,
+      "posted_at": "2026-01-20T10:02:27+05:30"
+    }
+  ]
+}

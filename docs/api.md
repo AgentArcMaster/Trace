@@ -1,6 +1,6 @@
 # TRACE API · v1
 
-[Project overview](../README.md) · [Attribution method](method.md)
+[Project overview](../README.md) · [Attribution method](method.md) · [Network review](network.md)
 
 The development server exposes [OpenAPI](http://127.0.0.1:8000/openapi.json) and [interactive documentation](http://127.0.0.1:8000/docs). Use the schema for client types. A local frontend can proxy `/api` to the backend.
 
@@ -18,7 +18,7 @@ The development server exposes [OpenAPI](http://127.0.0.1:8000/openapi.json) and
 | POST | `/api/v1/cases/{id}/evidence` | Appends a structured receipt check |
 | GET | `/api/v1/cases/{id}/report` | Downloads the same case as a JSON attachment |
 
-Both demo routes accept `?late_credit=true`. Each case creation returns HTTP 201 and a new `summary.id`. Supply this ID in subsequent case routes.
+Use `GET /api/v1/demo?example=relay` or `GET /api/v1/demo?example=payroll` for the network examples. Submit the returned ledger to `POST /api/v1/analyse` to preview it or to `POST /api/v1/cases` to save it locally. The default example is `tea`. Both demo routes accept `?late_credit=true` for the tea case. The `POST /api/v1/cases/demo` shortcut always runs the tea case. Each case creation returns HTTP 201 and a new `summary.id`. Supply this ID in subsequent case routes.
 
 The what-if editor submits a revised ledger to `/api/v1/analyse`. It uses the same validation and analysis as case creation. Its temporary ID is for the response only. Save a scenario via `POST /api/v1/cases` with the revised ledger to obtain a persistent local ID. Receipts are never copied across scenarios.
 
@@ -26,7 +26,7 @@ The hosted Worker implements the stateless `GET /api/v1/demo` and `POST /api/v1/
 
 ## Create a case
 
-The body below reproduces the mixed-balance example with no reference population. The model will abstain while the graph solver still runs.
+The body below reproduces the mixed-balance example with no reference population. The behavioural model abstains while the graph solver and network search still run.
 
 ```json
 {
@@ -57,6 +57,15 @@ All monetary values are integers in INR paise. Divide by 100 only for presentati
 - `node.behaviour` is null for the source sender unless it also receives a traced payment. Show missing history or peers as **insufficient data**. Display a percentile as relative unusualness, never as a probability of fraud.
 - `analysis.as_of` is the last ledger timestamp. `summary.created_at` is when TRACE ran the investigation. Keep these clocks separate.
 - `analysis.caveats` travels with each report. Preserve it when rendering the case.
+
+## Read the network review
+
+`analysis.network` contains the model version in `model`, the review `threshold` and a descending list of `patterns`. An empty list means no pattern matched. A null or absent network means the saved case predates this feature. The network review is preserved in case reports.
+
+- `kind` is one of `relay`, `cycle`, `fan_out` or `fan_in`. `accounts` lists participants and `duration_seconds` spans the first and last pattern payments.
+- Join `transfer_ids` and `supporting_ids` to `analysis.edges` by ID. The latter provide additional evidence for quick forwarding. Patterns can overlap.
+- `features` contains `speed`, `similarity`, `rapid_share` and `repeat_share` in the interval [0, 1]. See the [feature definitions](network.md#how-to-read-a-score).
+- `score` is a 0–100 ranking. `priority` is `review` at or above the threshold, otherwise `context`. Keep disputed amounts and behavioural percentiles separate from network scores.
 
 ## Check a receipt
 

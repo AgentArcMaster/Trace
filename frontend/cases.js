@@ -42,15 +42,17 @@ export async function listCases(offset){
     .sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(offset,offset+20)
 }
 
+export const demoPath=name=>['relay','payroll'].includes(name)?'demo?example='+name:'demo?late_credit='+(name==='late')
+
 // Demo ledgers can be reconstructed. Never write a raw upload to storage.
 export async function loadCase(id,when){
-  const demoKey=timing=>'trace:demo:v3:'+(hosted?'host:':'local:')+timing
+  const demoKey=timing=>'trace:demo:v4:'+(hosted?'host:':'local:')+timing
   if(id){
     const record=await snapshot(id)
-    const source=['early','late'].find(t=>sessionStorage.getItem(demoKey(t))===id)
-    return {record,ledger:source?await request('demo?late_credit='+(source==='late')):null}
+    const source=['early','late','relay','payroll'].find(t=>sessionStorage.getItem(demoKey(t))===id)
+    return {record,ledger:source?await request(demoPath(source)):null}
   }
-  const ledger=await request('demo?late_credit='+(when==='late'))
+  const ledger=await request(demoPath(when))
   const cached=sessionStorage.getItem(demoKey(when))
   if(cached){
     try{return {record:await snapshot(cached),ledger}}catch{sessionStorage.removeItem(demoKey(when))}

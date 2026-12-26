@@ -21,6 +21,7 @@
       <button aria-expanded="false" aria-controls="platform-menu">Platform <i></i></button>
       <div class="menu" id="platform-menu" hidden>
         <a href="#platform">Overview</a><a href="#tracing">Fund tracing</a>
+        <a href="workspace.html?demo=relay&amp;panel=patterns">Network review ↗</a>
         <a href="#models">Behavioural AI</a><a href="#checks">Evidence review</a>
       </div>
     </div>
@@ -118,7 +119,7 @@
     </div>
     <div class="qa">
       <details open><summary>Why show a range?</summary><p>When money mixes, several explanations can fit the same ledger. TRACE calculates the smallest and largest disputed amount that could have passed through each payment. The highest amounts can come from different scenarios, so adding them would overstate the total.</p></details>
-      <details><summary>What does the AI flag?</summary><p>An Isolation Forest compares account activity with a group of peers. A high percentile means the pattern is unusual. A reviewer still needs to check the circumstances. TRACE withholds a score when there is too little history.</p></details>
+      <details><summary>What does the AI flag?</summary><p>An Isolation Forest compares individual accounts with their peers. A separate model trained on synthetic transfers ranks linked payments, including rapid forwarding and circular routes. Both help a reviewer decide what to inspect. Neither establishes intent.</p></details>
       <details><summary>Can a receipt clear an account?</summary><p>A matching receipt supports the details of a payment. TRACE checks the recipient, amount and time. A human reviewer must assess the document’s authenticity and the context of the sale.</p></details>
       <details><summary>Does TRACE access real bank accounts?</summary><p>No. This prototype uses synthetic records. It has no banking connection and cannot freeze an account or release funds.</p></details>
     </div>

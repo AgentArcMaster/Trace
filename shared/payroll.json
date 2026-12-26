@@ -1,0 +1,63 @@
+{
+  "title": "Recurring payroll",
+  "source_id": "CREDIT",
+  "disputed_paise": 9000000,
+  "opening_balances_paise": {
+    "ORIGIN": 9000000,
+    "HUB": 9000000,
+    "STAFF_1": 0,
+    "STAFF_2": 0,
+    "STAFF_3": 0
+  },
+  "transactions": [
+    {
+      "id": "PAST_1",
+      "sender": "HUB",
+      "recipient": "STAFF_1",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-19T10:00:10+05:30"
+    },
+    {
+      "id": "PAST_2",
+      "sender": "HUB",
+      "recipient": "STAFF_2",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-19T10:00:20+05:30"
+    },
+    {
+      "id": "PAST_3",
+      "sender": "HUB",
+      "recipient": "STAFF_3",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-19T10:00:30+05:30"
+    },
+    {
+      "id": "CREDIT",
+      "sender": "ORIGIN",
+      "recipient": "HUB",
+      "amount_paise": 9000000,
+      "posted_at": "2026-01-20T10:01:00+05:30"
+    },
+    {
+      "id": "SEND_1",
+      "sender": "HUB",
+      "recipient": "STAFF_1",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-20T10:01:10+05:30"
+    },
+    {
+      "id": "SEND_2",
+      "sender": "HUB",
+      "recipient": "STAFF_2",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-20T10:01:20+05:30"
+    },
+    {
+      "id": "SEND_3",
+      "sender": "HUB",
+      "recipient": "STAFF_3",
+      "amount_paise": 3000000,
+      "posted_at": "2026-01-20T10:01:30+05:30"
+    }
+  ]
+}

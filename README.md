@@ -6,7 +6,7 @@ A customer pays ₹20 for tea. Later, the payment appears in a fraud investigati
 
 TRACE answers those questions separately. Its investigation workspace reconstructs a single disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review.
 
-[Run locally](#run-locally) · [Try the case](#try-the-case) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
+[Run locally](#run-locally) · [Try the case](#try-the-case) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
 
 > **Research prototype · Synthetic data only.** Run on localhost. TRACE has no authentication or bank connection. It cannot freeze accounts, establish guilt, or verify that a receipt is authentic.
 
@@ -50,6 +50,12 @@ Open [TRACE](http://127.0.0.1:8000/) and scroll through the payment story. FastA
 4. Under **Receipts**, select **CHAI**, use **Fill sample receipt**, then **Check & save**. Fill another sample, change the amount and save again to see the mismatch. **Export report** downloads the case and checks as JSON.
 5. Use **Cases** to reopen a saved investigation or download **Sample JSON** and import a modified synthetic ledger. Use the [API contract](docs/api.md) for the input format.
 
+### Compare a relay with payroll
+
+Open **Cases → ₹90,000 relay** or [start the network demo](http://127.0.0.1:8000/workspace.html?demo=relay&panel=patterns). Three recipients each forward ₹29,700 to the same account. Select a pattern to inspect its transfers, review score and possible business explanation. Select an account to see its place on the full flow map.
+
+Choose **Compare payroll** to see how prior relationships and onward payments change the ranking of an otherwise similar batch. The [network guide](docs/network.md) also walks through a timing experiment and reports the model's errors on synthetic examples.
+
 ### Investigate a different outcome
 
 - **Flow map** supports dragging accounts, panning and zooming. Select **Focus** to isolate direct neighbours, **Expand** to show the rest, or reset the map. The arrows beside the replay slider step one transfer at a time.
@@ -87,6 +93,7 @@ Use `curl.exe` on Windows PowerShell. No API keys, database server, GPU or exter
 | [Ledger validation](backend/trace_api/models.py) | Checks balances, timestamps, references, IDs and integer paise |
 | [Temporal graph](backend/trace_api/flow.py) | Computes minimum and maximum possible exposure per payment and closing balance |
 | [Behavioural review](backend/trace_api/behaviour.py) | Fits an Isolation Forest against pre-incident peers and reports feature comparisons |
+| [Network review](backend/trace_api/network.py) | Finds coordinated relays, loops, rapid distribution and collection, then ranks these patterns with a [shared logistic regression model](shared/network-model.json) |
 | [Case handling](backend/trace_api/investigate.py) | Combines the independent results and checks structured receipts |
 | [API](backend/trace_api/main.py) and [storage](backend/trace_api/store.py) | Saves snapshots, lists investigations and exports JSON reports |
 
@@ -100,7 +107,7 @@ python -m unittest discover -s tests -v
 
 Tests compare the graph solver against every feasible allocation on 150 small generated ledgers. They also cover split and rejoined payments, reversals, partial disputes, sparse histories, evidence conflicts and persistence.
 
-With Node.js 22.13+ available, the Python suite also runs the [cross-engine tests](backend/tests/test_hosted.py). These compare the two solvers on 153 ledgers and verify that each example allocation conserves disputed funds after every posting. To test the packaged hosted service, run these commands from the repository root.
+With Node.js 22.13+ available, the Python suite also runs the [cross-engine tests](backend/tests/test_hosted.py). These compare financial bounds and network findings on 155 ledgers and verify that each example allocation conserves disputed funds after every posting. To test the packaged hosted service, run these commands from the repository root.
 
 ```sh
 node hosted/build.mjs

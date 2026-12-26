@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from .behaviour import profile
 from .flow import trace
+from .network import review_network
 from .models import Account, Analysis, Case, CaseSummary, Evidence, Ledger, Receipt, utc_now
 
 
@@ -27,10 +28,12 @@ def investigate(ledger: Ledger) -> Case:
         analysis=Analysis(
             source_id=ledger.source_id, disputed_paise=ledger.disputed_paise,
             as_of=ledger.transactions[-1].posted_at, peers=peers, nodes=nodes, edges=path.edges,
+            network=review_network(ledger, path.edges),
             caveats=[
                 "Bounds assume a complete ledger and a single dispute. Never sum marginal maxima.",
                 "Behavioural percentiles compare activity with peers. They cannot establish intent.",
                 "Receipt matches check consistency only. All decisions require human review.",
+                "Network scores rank patterns using synthetic training data. They do not measure fraud probability.",
             ],
         ),
     )

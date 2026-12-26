@@ -66,8 +66,20 @@ export function compare(original,record){
   const payments=changes(before.edges,after.edges,'exposure')
   const accounts=changes(before.nodes,after.nodes,'retained')
   const n=payments.filter(r=>r.highlight).length
-  show('Original vs what-if',n+' of '+payments.length+' transfer ranges changed. The second table compares disputed funds at ledger close.',
+  show('Original vs what-if',n+' of '+payments.length+' transfer ranges changed. Compare the network patterns, transfer ranges and disputed balances below.',
     'Outside trace means the disputed credit could not have reached that payment or account in time. Download the edited ledger to rerun it later. Your original case and receipts are unchanged.')
+  if(before.network&&after.network){
+    const labels={relay:'Coordinated relays',cycle:'Circular transfers',fan_in:'Collection',fan_out:'Distribution'}
+    const describe=patterns=>patterns.map(p=>p.score+' / 100').join(', ')||'None'
+    const rows=[]
+    for(const [kind,title] of Object.entries(labels)){
+      const original=before.network.patterns.filter(p=>p.kind===kind)
+      const revised=after.network.patterns.filter(p=>p.kind===kind)
+      if(original.length||revised.length)rows.push({cells:[title,describe(original),describe(revised)],
+        highlight:JSON.stringify(original)!==JSON.stringify(revised)})
+    }
+    if(rows.length)table(['Network scores','Original','What-if'],rows)
+  }
   table(['Transfer','Original','What-if'],payments)
   table(['Account at close','Original','What-if'],accounts)
 }
@@ -100,6 +112,13 @@ export function edit(ledger,record,apply,defaultID){
   fields.dispute.value=(ledger.disputed_paise/100).toFixed(2)
   const source=txById.get(source_id)
   const shift=$('#shift')
+  const delay=$('#delay')
+  delay.hidden=source_id!=='CREDIT'||!ids.has('RETURN')||!ids.has('LEG_2')
+  delay.onclick=()=>{
+    fields.transfer.value='RETURN'
+    sync()
+    fields.at.value=asIST(new Date(Date.parse(txById.get('RETURN').posted_at)+35*60000).toISOString())
+  }
   shift.hidden=source_id!=='DISPUTE'||!txById.has('CHAI')||!txById.has('SALE')
   const later=time(source.posted_at)!=='10:03'
   shift.textContent='Move credit to '+(later?'10:03':'10:01')

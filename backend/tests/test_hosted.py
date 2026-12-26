@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def samples():
     yield demo()
     yield demo(late_credit=True)
+    for name in ("relay", "payroll"):
+        yield Ledger.model_validate_json((ROOT / f"shared/{name}.json").read_bytes())
     yield make_ledger({"A": 5, "B": 1, "C": 0, "D": 0, "E": 0}, [
         ("A", "B", 5), ("B", "C", 3), ("B", "D", 3),
         ("C", "E", 3), ("D", "E", 3), ("E", "A", 4)], 4)
@@ -72,6 +74,7 @@ class HostedTests(TestCase):
                 reference = investigate(ledger).analysis
                 self.assertEqual(hosted.edges, reference.edges)
                 self.assertEqual(hosted.peers, reference.peers)
+                self.assertEqual(hosted.network, reference.network)
                 self.assertEqual([n.id for n in hosted.nodes], [n.id for n in reference.nodes])
                 for a, b in zip(hosted.nodes, reference.nodes):
                     self.assertEqual(a.retained, b.retained)
@@ -79,7 +82,7 @@ class HostedTests(TestCase):
                     if b.behaviour:
                         self.assertEqual(a.behaviour.receipts, b.behaviour.receipts)
                         self.assertEqual(a.behaviour.comparisons, b.behaviour.comparisons)
-                if i >= 2:
+                if i >= 4:
                     moved, remaining = enumerate_allocations(ledger)
                     for edge in hosted.edges:
                         self.assertEqual(moved[edge.id], (edge.exposure.minimum_paise, edge.exposure.maximum_paise))

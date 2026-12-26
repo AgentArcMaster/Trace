@@ -1,10 +1,12 @@
 import { $, all, money, range, time, icon } from './common.js'
 import { drawGraph, resetMap } from './graph.js'
 import { edit, compare, explain } from "./review.js"
-import { create, listCases, loadCase, hosted, attach, download } from './cases.js'
+import { create, listCases, loadCase, hosted, attach, download, demoPath } from './cases.js'
+import { showPatterns } from './patterns.js'
 
 const params=new URLSearchParams(location.search)
-const when=params.get('demo')==='late'?'late':'early'
+const when=['late','relay','payroll'].includes(params.get('demo'))?params.get('demo'):'early'
+const networkDemo=['relay','payroll'].includes(when)
 let id=params.get('case')
 const progress=$('#progress'), network=$('#network'), picker=$('#picker')
 const form=$('#evidence'), fields=form.elements
@@ -17,7 +19,8 @@ const features={
 const statuses={review:'Review',typical:'Typical',insufficient_history:'Limited history',insufficient_peers:'Too few peers'}
 const labels={merchant_id:'recipient',amount_paise:'amount',paid_at:'payment time'}
 const views=all('[data-view]').map(b=>b.dataset.view)
-const panel=views.includes(params.get('panel'))?params.get('panel'):'graph'
+const panel=views.includes(params.get('panel'))?params.get('panel'):networkDemo?'patterns':'graph'
+let patternIndex=0
 let ledger,original,source,scenario
 let record, edges, nodes, selected, timer, view
 const node=id=>nodes.find(a=>a.id===id)
@@ -39,6 +42,17 @@ function switchView(next){
   all('.panel').forEach(p=>p.hidden=p.id!==next)
   if(next==='graph')renderGraph()
   if(next==='activity')renderProfiles()
+  if(next==='patterns')showPatterns(record.analysis,patternIndex,{
+    select:index=>{patternIndex=index},
+    account:key=>{
+      progress.value=edges.length
+      selected=key
+      resetMap()
+      switchView('graph')
+    },
+    explain:edge=>explain(ledger,record,edge),
+    edit:key=>simulate(key)
+  })
   const url=new URL(location.href)
   url.searchParams.set('panel',next)
   history.replaceState(null,'',url)
@@ -89,6 +103,12 @@ function renderGraph(reveal=false){
     line('button','link',evidence.length+' receipt checks · '+problems+' mismatches').onclick=()=>switchView('receipt')
   }
   line('button','link','Inspect behaviour').onclick=()=>switchView('activity')
+  const linked=(record.analysis.network?.patterns||[]).map((p,i)=>({p,i}))
+    .filter(({p})=>p.accounts.includes(selected)&&p.transfer_ids.every(id=>slice.some(tx=>tx.id===id)))
+  if(linked.length)line('button','link','Network patterns · '+linked.length).onclick=()=>{
+    patternIndex=linked[0].i
+    switchView('patterns')
+  }
   line('hr','','')
   line('div','eyebrow','Connected transfers · '+related.length)
   for(const edge of [...related].reverse()){
@@ -303,9 +323,10 @@ function saved(data,input){
 }
 function simulate(key){
   stop()
+  const returnView=view==='patterns'?'patterns':'graph'
   edit(ledger,record,(revised,result,change)=>{
     scenario={original_case:original.summary.id,edits:[...(scenario?.edits||[]),change]}
-    present(result,revised,'graph',selected)
+    present(result,revised,returnView,selected)
     compare(original,record)
   },key)
 }
@@ -320,7 +341,7 @@ $('#export-input').onclick=()=>{
 }
 $('#restore').onclick=()=>{
   scenario=null
-  present(original,source,'graph',selected)
+  present(original,source,view==='patterns'?'patterns':'graph',selected)
 }
 $('#save-case').onclick=async()=>{
   const trigger=$('#save-case')
@@ -340,11 +361,18 @@ function present(data,input,initial,preferred){
   record=data;ledger=input
   ;({edges,nodes}=record.analysis)
   const {summary:s}=record
+  patternIndex=0
+  const flags=record.analysis.network?.patterns.filter(p=>p.priority==='review').length||0
+  text('#pattern-count',flags?String(flags):'')
+  $('#sample-download').href='/api/v1/'+demoPath(id?'early':when)
   text('h1',s.title)
   text('#summary',money(s.disputed_paise)+' disputed · '+s.accounts+' accounts · '+s.transfers+' transfers')
   text('#storage',scenario?'Save this scenario to attach evidence':hosted?'Saved in this browser':'Saved in the local case file')
   text('#context',(hosted?'Hosted analysis':'Local API')+' · Synthetic ledger · Human review required')
-  $('#scenario').hidden=!!id||!!scenario
+  $('#scenario').hidden=!!id||!!scenario||networkDemo
+  $('#swap').hidden=!!id||!!scenario||!networkDemo
+  $('#swap').href=when==='relay'?'?demo=payroll&panel=patterns':'?demo=relay&panel=patterns'
+  text('#swap',when==='relay'?'Compare payroll ↗':'View relay demo ↗')
   $('#changes').hidden=!scenario
   text('#change-summary',scenario?.edits.map(item=>item.label).join(' / ')||'')
   text('#save-error','')

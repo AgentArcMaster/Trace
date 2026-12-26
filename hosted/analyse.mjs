@@ -1,4 +1,5 @@
 import {buildFlow} from '../frontend/flow.mjs'
+import {reviewNetwork} from './network.mjs'
 
 const names=['rapid_outflow_share','outflow_share','largest_payer_share','payees_per_receipt']
 const validID=id=>typeof id==='string' && /^[a-zA-Z0-9_-]{1,48}$/.test(id)
@@ -157,7 +158,8 @@ export function analyse(ledger){
   return {
     summary:{id:crypto.randomUUID().replaceAll('-',''),created_at:new Date().toISOString(),
       title,source_id,disputed_paise,accounts:nodes.length,transfers:edges.length},
-    analysis:{source_id,disputed_paise,as_of:rows.at(-1).posted_at,peers,nodes,edges,caveats:[
+    analysis:{source_id,disputed_paise,as_of:rows.at(-1).posted_at,peers,nodes,edges,network:reviewNetwork(rows,edges),caveats:[
+      'Network scores rank patterns using synthetic training data. They do not measure fraud probability.',
       'Bounds assume a complete ledger and a single dispute. Never add marginal maxima.',
       'The hosted isolation forest uses its own seeded trees. Scores are exploratory and may differ from scikit-learn.',
       'Receipt matches indicate consistency only. All decisions require human review.'

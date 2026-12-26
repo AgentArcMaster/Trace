@@ -60,3 +60,23 @@ test('malformed and impossible histories are rejected',async()=>{
     assert.equal((await call('/api/v1/analyse',input)).status,422)
   }
 })
+
+test('network evidence, payroll control and timing changes run inside the Worker',async()=>{
+  const analyseDemo=async input=>{
+    const result=await call('/api/v1/analyse',input)
+    assert.equal(result.status,200)
+    return (await result.json()).analysis.network
+  }
+  const source=await (await call('/api/v1/demo?example=relay')).json()
+  const report=await analyseDemo(source)
+  assert.equal(report.model,'trace-network-v1')
+  assert.deepEqual(report.patterns.map(p=>p.kind),['relay','cycle','fan_out','fan_in'])
+  assert.deepEqual(report.patterns[1].transfer_ids,['LEG_1','LEG_2','RETURN'])
+  source.transactions.at(-1).posted_at='2026-01-20T10:37:27+05:30'
+  const changed=await analyseDemo(source)
+  assert.ok(!changed.patterns.some(p=>p.kind==='cycle'))
+  const control=await analyseDemo(await (await call('/api/v1/demo?example=payroll')).json())
+  assert.equal(control.patterns[0].priority,'context')
+  assert.equal(control.patterns[0].features.repeat_share,1)
+  assert.equal((await call('/api/v1/demo?example=invalid')).status,422)
+})

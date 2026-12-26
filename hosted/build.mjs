@@ -15,7 +15,9 @@ for(const file of readdirSync('frontend',{recursive:true})){
   files[key]=[type,data.toString('base64')]
 }
 files['/sample.json']=[types['.json'],readFileSync('hosted/sample.json').toString('base64')]
-const code=['frontend/flow.mjs','hosted/analyse.mjs','hosted/worker.mjs']
+for(const demo of ['relay','payroll'])files['/'+demo+'.json']=[types['.json'],readFileSync('shared/'+demo+'.json').toString('base64')]
+const code='const networkModel='+read('shared/network-model.json')+'\n'+
+  ['frontend/flow.mjs','hosted/network.mjs','hosted/analyse.mjs','hosted/worker.mjs']
   .map(file=>read(file).replace(/^import .*$/gm,'')).join('\n')
   .replace('/*FILES*/{}',()=>JSON.stringify(files))
 mkdirSync('dist/server',{recursive:true})

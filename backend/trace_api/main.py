@@ -3,6 +3,7 @@
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +14,7 @@ from . import __version__
 from .demo import demo
 from .flow import TraceTooLarge
 from .investigate import check_receipt, investigate
+from .network import SHARED
 from .models import Case, CaseSummary, Evidence, Identifier, Ledger, Receipt
 from .store import Store
 
@@ -47,8 +49,10 @@ def create_app(database: Path | None = None) -> FastAPI:
         return {"status": "ok", "version": __version__}
 
     @api.get("/demo", tags=["Demo"])
-    def example(late_credit: bool = False) -> Ledger:
+    def example(late_credit: bool = False, example: Literal["tea", "relay", "payroll"] = "tea") -> Ledger:
         """Return a deterministic request body for POST /api/v1/cases."""
+        if example != "tea":
+            return Ledger.model_validate_json((SHARED / f"{example}.json").read_bytes())
         return demo(late_credit=late_credit)
 
     @api.post("/analyse", tags=["Investigations"])

@@ -1,0 +1,13 @@
+{
+  "version": "trace-network-v1",
+  "training": "synthetic episodes",
+  "examples": 3200,
+  "threshold": 70,
+  "intercept": -4.7668082,
+  "weights": {
+    "speed": 3.0958198,
+    "similarity": 0.9716701,
+    "rapid_share": 4.3259325,
+    "repeat_share": -3.3021674
+  }
+}

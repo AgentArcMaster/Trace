@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="investigate.css">
+  <link rel="stylesheet" href="patterns.css">
   <script type="module" src="workspace.js"></script>
 </head>
 <body>
@@ -27,6 +28,7 @@
         <button data-when="early" aria-pressed="true">10:01</button>
         <button data-when="late" aria-pressed="false">10:03</button>
       </div></div>
+      <a class="demo-swap" id="swap" href="?demo=relay&amp;panel=patterns" hidden>View relay demo</a>
       <button id="simulate" class="pill outline"><span data-icon="branch"></span>What if?</button></div>
     </section>
     <section id="changes" hidden>
@@ -39,6 +41,7 @@
     </section>
     <nav aria-label="Case views">
       <button data-view="graph">Flow map</button>
+      <button data-view="patterns">Network <span id="pattern-count"></span></button>
       <button data-view="ledger">Transfers</button>
       <button data-view="activity">Behaviour</button>
       <button data-view="receipt">Receipts</button>
@@ -65,6 +68,41 @@
         </div>
       </div>
       <aside id="selected" aria-live="polite"></aside>
+    </section>
+    <section class="panel" id="patterns" hidden aria-label="Network review">
+      <div class="review-grid">
+        <div class="queue">
+          <div class="queue-title"><h2>Patterns</h2><span id="queue-total"></span></div>
+          <div id="pattern-list"></div>
+          <p>One payment can appear in several patterns. Counts can overlap.</p>
+        </div>
+        <div class="pattern-main">
+          <div class="pattern-title"><h2 id="pattern-heading"></h2><span id="span-time"></span></div>
+          <p id="observed"></p>
+          <div id="route-frame"><div id="pattern-route"></div></div>
+          <div class="route-foot"><span>Select an account to inspect it</span><button class="link" id="view-flow">Open flow map ↗</button></div>
+        </div>
+        <div class="ranking">
+          <div class="score-head"><h3>Review score</h3><span id="priority"></span></div>
+          <div id="rank-score"></div>
+          <div id="rank-factors"></div>
+          <details><summary>How scoring works</summary>
+            <p id="rank-note"></p>
+            <p>Faster sequences, similar amounts and quick forwarding raise the score. Repeated payer–payee pairs before the dispute lower it. Missing history can make new links look more unusual.</p>
+            <a class="link" href="https://github.com/AgentArcMaster/Trace/blob/main/docs/network.md" target="_blank" rel="noopener">Model and validation ↗</a>
+          </details>
+          <p id="alternative"></p>
+        </div>
+      </div>
+      <div id="no-patterns" hidden></div>
+      <section id="trail-table">
+        <div class="trail-title"><h3>Transfer evidence</h3><span id="evidence-info"></span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Time · IST</th><th>Transfer ID</th><th>Route</th><th>Payment</th><th>Disputed share</th><th>Actions</th></tr></thead>
+          <tbody id="pattern-transfers"></tbody>
+        </table></div>
+      </section>
+      <p class="network-limit">Scores only set review order. Synthetic training data cannot establish fraud or intent. <a class="link" href="?demo=relay&amp;panel=patterns">Relay demo</a> · <a class="link" href="?demo=payroll&amp;panel=patterns">Payroll example</a></p>
     </section>
     <section id="ledger" class="panel" hidden>
       <div class="head"><h2>Transfer history</h2><span>Posting time · IST</span></div>
@@ -100,11 +138,12 @@
 </main>
 <dialog id="picker">
   <div class="head"><h2>Investigations</h2><button class="round" id="dismiss" aria-label="Close cases" data-icon="close"></button></div>
-  <p>Explore a synthetic ledger at either credit time.</p>
+  <p>Explore a synthetic investigation.</p>
+  <div class="sample-links"><a href="?demo=relay&amp;panel=patterns">₹90,000 relay</a><a href="?demo=payroll&amp;panel=patterns">Payroll</a></div>
   <div class="sample-links"><a href="?demo=early">₹20 case · 10:01</a><a href="?demo=late">₹20 case · 10:03</a></div>
   <div id="server-tools">
     <div class="actions"><button class="pill outline" id="upload">Import ledger <span data-icon="upload"></span></button>
-      <a class="link" href="/api/v1/demo" download="sample.json">Sample JSON</a></div>
+      <a id="sample-download" class="link" href="/api/v1/demo" download="sample.json">Sample JSON</a></div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <div id="import-message" role="status"></div>
     <p id="sample-note"></p>
@@ -120,7 +159,7 @@
     <div class="two"><label>Payment time · IST<input name="at" type="datetime-local" step="0.001" required></label>
     <label>Amount in rupees<input type="number" step="0.01" min="0.01" name="rupees" required></label></div>
     <label>Disputed amount in rupees<input type="number" step="0.01" min="0.01" max="20000000" name="dispute" required></label>
-    <div class="row"><button type="button" class="link" id="shift">Move credit to 10:03</button><button type="button" class="link" id="partial">Halve disputed amount</button></div>
+    <div class="row"><button type="button" class="link" id="shift">Move credit to 10:03</button><button type="button" class="link" id="delay" hidden>Delay the return by 35 minutes</button><button type="button" class="link" id="partial">Halve disputed amount</button></div>
     <p id="experiment-error" role="alert"></p>
     <button class="pill" id="run" type="submit">Recalculate <span data-icon="arrow"></span></button>
   </form>

@@ -125,6 +125,20 @@ class APITests(IsolatedAsyncioTestCase):
         original = await self.client.get(f"{API}/cases/{record['summary']['id']}")
         self.assertEqual(original.json(), record)
 
+    async def test_network_review_saved_in_report(self):
+        source = (await self.client.get(f"{API}/demo?example=relay")).json()
+        case = (await self.client.post(f"{API}/cases", json=source)).json()
+        review = case["analysis"]["network"]
+        self.assertEqual({p["kind"] for p in review["patterns"]},
+                         {"relay", "cycle", "fan_out", "fan_in"})
+        response = await self.client.get(f"{API}/cases/{case['summary']['id']}/report")
+        self.assertEqual(response.json()["analysis"]["network"], review)
+        self.assertEqual((await self.client.get(f"{API}/demo?example=unknown")).status_code, 422)
+        payroll = (await self.client.get(f"{API}/demo?example=payroll")).json()
+        other = (await self.client.post(f"{API}/analyse", json=payroll)).json()
+        self.assertEqual(other["analysis"]["network"]["patterns"][0]["priority"], "context")
+        self.assertEqual((await self.client.get(f"{API}/cases")).json(), [case["summary"]])
+
     async def test_late_credit(self):
         response = await self.client.post(f"{API}/cases/demo?late_credit=true")
         self.assertEqual(response.status_code, 201)

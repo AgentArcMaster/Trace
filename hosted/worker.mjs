@@ -34,6 +34,9 @@ export default {
     }
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
     if(pathname==='/api/v1/demo'){
+      const example=searchParams.get('example')??'tea'
+      if(example==='relay'||example==='payroll')return serve('/'+example+'.json',request)
+      if(example!=='tea')return json({detail:'Unknown example.'},422)
       const sample=await serve('/sample.json',new Request(request.url)).json()
       if(searchParams.get('late_credit')==='true'){
         sample.transactions.find(t=>t.id===sample.source_id).posted_at='2026-01-20T10:03:00+05:30'

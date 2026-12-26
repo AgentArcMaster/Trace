@@ -111,6 +111,23 @@ class Account(Contract):
     behaviour: Review | None
 
 
+class Pattern(Contract):
+    kind: Literal["relay", "cycle", "fan_out", "fan_in"]
+    accounts: list[Identifier]
+    transfer_ids: list[Identifier]
+    supporting_ids: list[Identifier]
+    duration_seconds: float
+    features: dict[str, float]
+    score: int = Field(ge=0, le=100)
+    priority: Literal["review", "context"]
+
+
+class NetworkReview(Contract):
+    model: str
+    threshold: int
+    patterns: list[Pattern]
+
+
 class Analysis(Contract):
     source_id: Identifier
     disputed_paise: Money
@@ -119,6 +136,8 @@ class Analysis(Contract):
     nodes: list[Account]
     edges: list[TracedTransfer]
     caveats: list[str]
+    # Older stored investigations predate network review.
+    network: NetworkReview | None = None
 
 
 class Receipt(Contract):
