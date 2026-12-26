@@ -1,0 +1,88 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import IsolatedAsyncioTestCase
+
+from httpx import ASGITransport, AsyncClient
+
+from trace_api.main import create_app
+
+API = "/api/v1"
+
+
+@asynccontextmanager
+async def running(database):
+    app = create_app(database)
+    async with app.router.lifespan_context(app):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            yield client
+
+
+class APITests(IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.db = Path(temp.name) / "trace.db"
+        self.client = await self.enterAsyncContext(running(self.db))
+
+    async def test_demo_persists_only_investigation(self):
+        self.assertEqual((await self.client.get("/health")).json()["status"], "ok")
+        schema = (await self.client.get("/openapi.json")).json()
+        self.assertIn(f"{API}/cases", schema["paths"])
+        ledger = (await self.client.get(f"{API}/demo")).json()
+        response = await self.client.post(f"{API}/cases", json=ledger)
+        self.assertEqual(response.status_code, 201)
+        case = response.json()
+        summary = case["summary"]
+        self.assertEqual(summary["transfers"], 6)
+        self.assertEqual(summary["accounts"], 7)
+        self.assertNotIn("BUYER_", self.db.read_bytes().decode("utf8", errors="ignore"))
+        async with running(self.db) as reopened:
+            self.assertEqual((await reopened.get(f"{API}/cases")).json(), [summary])
+            url = f"{API}/cases/{summary['id']}"
+            self.assertEqual((await reopened.get(url)).json(), case)
+
+    async def test_receipts_are_append_only_and_report_matches(self):
+        case = (await self.client.post(f"{API}/cases/demo")).json()
+        url = f"{API}/cases/{case['summary']['id']}"
+        receipt = {
+            "receipt_id": "R-01", "transaction_id": "CHAI", "merchant_id": "TEA",
+            "amount_paise": 2000, "paid_at": "2026-01-20T04:37:00Z",
+        }
+        response = await self.client.post(f"{url}/evidence", json=receipt)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["mismatches"], [])
+        duplicate = await self.client.post(f"{url}/evidence", json=receipt)
+        self.assertEqual(duplicate.status_code, 409)
+        receipt.update(receipt_id="R-02", amount_paise=2500, merchant_id="B",
+                       paid_at="2026-01-20T04:44:00Z")
+        mismatch = await self.client.post(f"{url}/evidence", json=receipt)
+        self.assertEqual(mismatch.json()["mismatches"], ["merchant_id", "amount_paise", "paid_at"])
+        receipt.update(receipt_id="R-03", transaction_id="H0")
+        outside = await self.client.post(f"{url}/evidence", json=receipt)
+        self.assertEqual(outside.status_code, 422)
+        report = await self.client.get(f"{url}/report")
+        self.assertIn("attachment", report.headers["content-disposition"])
+        self.assertEqual(report.json(), (await self.client.get(url)).json())
+        self.assertEqual(report.json()["analysis"], case["analysis"])
+        self.assertEqual(report.json()["evidence"], [response.json(), mismatch.json()])
+
+    async def test_bad_input_and_missing_cases(self):
+        ledger = (await self.client.get(f"{API}/demo")).json()
+        for change in [
+            {"source_id": "missing"}, {"disputed_paise": 5_000_001},
+            {"disputed_paise": False}, {"disputed_paise": 0}, {"unexpected": True},
+        ]:
+            response = await self.client.post(f"{API}/cases", json=ledger | change)
+            self.assertEqual(response.status_code, 422)
+            self.assertNotIn("BUYER_", response.text)
+        self.assertEqual((await self.client.get(f"{API}/cases")).json(), [])
+        self.assertEqual((await self.client.get(f"{API}/cases/missing")).status_code, 404)
+        self.assertEqual((await self.client.get(f"{API}/cases?limit=0")).status_code, 422)
+
+    async def test_late_credit(self):
+        response = await self.client.post(f"{API}/cases/demo?late_credit=true")
+        self.assertEqual(response.status_code, 201)
+        graph = response.json()["analysis"]
+        self.assertNotIn("SALE", {tx["id"] for tx in graph["edges"]})
+        self.assertIn("CHAI", {tx["id"] for tx in graph["edges"]})

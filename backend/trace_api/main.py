@@ -1,0 +1,107 @@
+"""Run locally with python -m uvicorn trace_api.main:app."""
+
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from . import __version__
+from .demo import demo
+from .flow import TraceTooLarge
+from .investigate import check_receipt, investigate
+from .models import Case, CaseSummary, Evidence, Identifier, Ledger, Receipt
+from .store import Store
+
+
+def create_app(database: Path | None = None) -> FastAPI:
+    store = Store(database or Path(os.getenv("TRACE_DB", "data/trace.sqlite3")))
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        store.init()
+        yield
+
+    app = FastAPI(
+        title="TRACE",
+        version=__version__,
+        description="Synthetic financial investigations for local development. All amounts are INR paise.",
+        lifespan=lifespan,
+    )
+    api = APIRouter(prefix="/api/v1")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        # Avoid reflecting the complete ledger on a model-level validation error.
+        issues = [
+            {key: issue[key] for key in ("loc", "msg", "type")}
+            for issue in exc.errors()[:20]
+        ]
+        return JSONResponse(status_code=422, content={"detail": issues})
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "version": __version__}
+
+    @api.get("/demo", tags=["Demo"])
+    def example(late_credit: bool = False) -> Ledger:
+        """Return a deterministic request body for POST /api/v1/cases."""
+        return demo(late_credit=late_credit)
+
+    @api.post("/cases", status_code=201, tags=["Investigations"])
+    def create_case(ledger: Ledger) -> Case:
+        """Analyse a complete synthetic ledger and save the resulting snapshot."""
+        try:
+            case = investigate(ledger)
+        except TraceTooLarge as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        store.create(case)
+        return case
+
+    @api.post("/cases/demo", status_code=201, tags=["Demo"])
+    def create_example(late_credit: bool = False) -> Case:
+        """Run the ₹20 case. A later credit excludes the earlier shop payment."""
+        return create_case(demo(late_credit=late_credit))
+
+    @api.get("/cases", tags=["Investigations"])
+    def list_cases(
+        limit: int = Query(25, ge=1, le=100),
+        offset: int = Query(0, ge=0, le=1_000_000),
+    ) -> list[CaseSummary]:
+        return store.recent(limit, offset)
+
+    @api.get("/cases/{case_id}", tags=["Investigations"])
+    def get_case(case_id: Identifier) -> Case:
+        case = store.get(case_id)
+        if case is None:
+            raise HTTPException(status_code=404, detail="Case not found")
+        return case
+
+    @api.post("/cases/{case_id}/evidence", status_code=201, tags=["Evidence"])
+    def record_receipt(case_id: Identifier, receipt: Receipt) -> Evidence:
+        """Compare structured receipt fields and append the result without rescoring."""
+        case = get_case(case_id)
+        try:
+            result = check_receipt(case, receipt)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        if not store.append(case_id, result):
+            raise HTTPException(status_code=409, detail="Receipt already recorded in this case")
+        return result
+
+    @api.get("/cases/{case_id}/report", tags=["Investigations"], response_model=Case)
+    def download_report(case_id: Identifier) -> Response:
+        """Download the investigation and all attached evidence as JSON."""
+        case = get_case(case_id)
+        return Response(
+            content=case.model_dump_json(indent=2), media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="trace-{case_id}.json"'},
+        )
+
+    app.include_router(api)
+    return app
+
+
+app = create_app()
