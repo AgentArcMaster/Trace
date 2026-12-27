@@ -2,6 +2,7 @@ import {$,all,money} from './common.js'
 import {hosted,listCases,calculate,snapshot} from './cases.js'
 import {MAX_CASES,indexCases,connect,pathBetween,linkReport} from './linkage.mjs'
 import {draw,inspect,element} from './link-view.js'
+import {mountIris} from './iris/ui.js'
 
 const params=new URLSearchParams(location.search)
 const picker=$('#picker'),notice=$('#notice'), compare=$('#compare')
@@ -11,6 +12,21 @@ let batch,index,result,choice,context=false,excluded=new Set(),page=0
 let demo=false,offset=0,revision=0,busy=false
 const checked=()=>all('.choice input:checked')
 const caseByRef=ref=>index.cases.find(c=>c.ref===ref)
+const iris=mountIris(()=>({mode:'links',index,result,choice,from:from.value,to:to.value}),ref=>{
+  if(ref.type==='preview'){
+    context=ref.context
+    excluded=new Set(ref.excluded)
+    refresh()
+    $('#map').scrollIntoView({block:'start'})
+    return
+  }
+  pick(ref.type,ref.id,false)
+  const section=all('#evidence .visit').find(el=>el.dataset.visit===ref.visit&&ref.visit)
+  if(section)section.querySelector('details').open=true
+  const target=section||$('#detail')
+  target.scrollIntoView({block:'nearest'})
+  target.animate([{backgroundColor:'#354a8a'},{}],{duration:750})
+})
 
 function pick(type,id,scroll=true){
   choice={type,id}
@@ -98,6 +114,7 @@ function refresh(){
   renderMap()
   renderDetail()
   route()
+  iris(result)
 }
 $('#rapid').onclick=()=>{context=false;refresh()}
 $('#all').onclick=()=>{context=true;refresh()}
@@ -131,7 +148,7 @@ function present(rows,isDemo){
   if(picker.open)picker.close()
   const saved=rows.map(r=>r.id).filter(Boolean)
   const query=saved.length===rows.length?'?cases='+saved.join(','):''
-  history.replaceState(null,'',location.pathname+query)
+  history.replaceState(null,'',location.pathname+(isDemo&&params.get('iris')==='1'?'?iris=1':query))
 }
 
 function downloadJSON(data,filename){

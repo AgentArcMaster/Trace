@@ -1,8 +1,9 @@
 import { $, all, money, range, time, icon } from './common.js'
 import { drawGraph, resetMap } from './graph.js'
 import { edit, compare, explain } from "./review.js"
-import { create, listCases, loadCase, hosted, attach, download, demoPath } from './cases.js'
+import { create, listCases, loadCase, hosted, attach, download, demoPath, calculate } from './cases.js'
 import { showPatterns } from './patterns.js'
+import {mountIris} from './iris/ui.js'
 
 const params=new URLSearchParams(location.search)
 const when=['late','relay','payroll'].includes(params.get('demo'))?params.get('demo'):'early'
@@ -26,6 +27,36 @@ let record, edges, nodes, selected, timer, view
 const node=id=>nodes.find(a=>a.id===id)
 const status=a=>a.behaviour?statuses[a.behaviour.status]:'Source account'
 const text=(selector,value)=>$(selector).textContent=value
+const iris=mountIris(()=>({mode:'case',record,ledger,scenario,selected,calculate}),ref=>{
+  stop()
+  if(ref.type==='edit')return simulate(ref.id)
+  if(ref.type==='explain')return explain(ledger,record,edges.find(e=>e.id===ref.id))
+  if(ref.type==='pattern'){
+    patternIndex=ref.id
+    switchView('patterns')
+  }else if(ref.type==='receipts'){
+    switchView('receipt')
+    const item=all('#history article').find(row=>row.dataset.receipt===ref.id)
+    if(item){
+      item.scrollIntoView({block:'center'})
+      item.animate([{backgroundColor:'#405798'},{}],{duration:2000})
+      return
+    }
+  }else if(ref.type==='tx'){
+    switchView('ledger')
+    const row=$('#ledger tbody').rows[edges.findIndex(e=>e.id===ref.id)]
+    row.scrollIntoView({block:'center',inline:'nearest'})
+    row.animate([{backgroundColor:'#405798'},{}],{duration:2000})
+    return
+  }else{
+    progress.value=edges.length
+    selected=ref.id
+    resetMap()
+    switchView(ref.type==='profile'?'activity':'graph')
+    if(view==='graph')choose(selected)
+  }
+  $('#'+view).scrollIntoView({block:'nearest'})
+})
 
 function stop(){
   clearInterval(timer)
@@ -226,6 +257,7 @@ function renderReceipts(){
   $('#history').replaceChildren()
   for(const check of [...record.evidence].reverse()){
     const item=document.createElement('article')
+    item.dataset.receipt=check.receipt_id
     item.textContent=check.receipt_id+' · '+check.transaction_id+' · '+money(check.amount_paise)
     const result=document.createElement('p')
     result.textContent=check.mismatches.length?'Check '+check.mismatches.map(v=>labels[v]).join(', '):'All three fields match'
@@ -254,6 +286,7 @@ form.onsubmit=async e=>{
       paid_at:fields.paid_at.value+'+05:30'
     })
     record.evidence.push(check)
+    iris(check)
     renderReceipts()
     $('#feedback').className=''
     text('#feedback','Saved '+check.receipt_id+'. '+$('#history p').textContent+'.')
@@ -401,6 +434,7 @@ function present(data,input,initial,preferred){
   renderTable()
   renderReceipts()
   switchView(initial)
+  iris(record)
 }
 async function init(){
   if(id && !/^[a-f0-9]{32}$/.test(id))throw Error('Unknown case ID. Choose a case from the Cases menu.')

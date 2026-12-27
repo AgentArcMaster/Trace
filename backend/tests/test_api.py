@@ -31,6 +31,11 @@ class APITests(IsolatedAsyncioTestCase):
         self.assertIn('href="workspace.html"', home.text)
         workspace = await self.client.get("/workspace.html")
         self.assertIn('data-mode="api"', workspace.text)
+        self.assertIn('connections.html?iris=1', home.text)
+        for name in ('ui.js', 'answer.mjs', 'report.mjs', 'plan.mjs', 'iris.css'):
+            module = await self.client.get('/iris/' + name)
+            self.assertEqual(module.status_code, 200)
+            self.assertIn('css' if name.endswith('.css') else 'javascript', module.headers['content-type'])
         for name in ("network", "trail"):
             response = await self.client.get(
                 f"/media/{name}.mp4", headers={"Range": "bytes=0-63"}

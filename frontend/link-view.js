@@ -114,6 +114,7 @@ function transferDetails(parent,tx,repeated=false){
 }
 function visitCard(root,v,entry,account,showLink){
   const card=element(root,'article','visit')
+  card.dataset.visit=v.ref
   const row=element(card,'div','e-row')
   element(row,'h3','',v.ref+' · '+entry.record.summary.title)
   element(row,'small','',v.rapid?'Rapid onward':'Context only')

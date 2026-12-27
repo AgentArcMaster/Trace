@@ -37,7 +37,7 @@ jobs:
           node-version: '22'
       - name: Check browser modules
         run: |
-          for file in ../frontend/*.js ../frontend/*.mjs; do
+          for file in ../frontend/*.js ../frontend/*.mjs ../frontend/iris/*.js ../frontend/iris/*.mjs; do
             node --input-type=module --check < "$file"
           done
       - name: Verify the bundled service

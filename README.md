@@ -6,7 +6,7 @@ A customer pays ₹20 for tea. Later, the payment appears in a fraud investigati
 
 TRACE answers those questions separately. Its investigation workspace reconstructs each disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review. Investigators can compare complaints to find shared recipients and indirect connections.
 
-[Run locally](#run-locally) · [Linked complaints](docs/connections.md) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
+[Run locally](#run-locally) · [Ask IRIS](docs/iris.md) · [Linked complaints](docs/connections.md) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
 
 > **Research prototype · Synthetic data only.** Run on localhost. TRACE has no authentication or bank connection. It cannot freeze accounts, establish guilt, or verify that a receipt is authentic.
 
@@ -41,6 +41,12 @@ python -m uvicorn trace_api.main:app --reload
 ```
 
 Open [TRACE](http://127.0.0.1:8000/) and scroll through the payment story. FastAPI serves the interface and the API together. The fonts, original motion graphics and scripts are bundled locally. There is no frontend build step.
+
+### Ask IRIS
+
+Open [IRIS in Linked complaints](http://127.0.0.1:8000/connections.html?iris=1) and ask **What connects UPI-241 & UPI-279?** Select a citation to inspect a pair of payments. Ask **What if we exclude AX-17?** to preview the change. The **PDF** button exports the current investigation.
+
+IRIS accepts English, Hindi and Bengali questions in both investigation screens. It works without an API key using local search and can use a compatible browser's on-device language model. TRACE computes the figures. See the [IRIS demo and limits](docs/iris.md).
 
 ### Walk through an investigation
 
@@ -96,6 +102,7 @@ Use `curl.exe` on Windows PowerShell. No API keys, database server, GPU or exter
 | --- | --- |
 | [Landing page](frontend/index.html) | Scrub through a payment story, play the 12-second reel or interact with the two timelines |
 | [Investigation workspace](frontend/workspace.html) | Replay the graph, inspect transfer bounds, compare activity, check receipts and export reports |
+| [IRIS](frontend/iris/answer.mjs) | Answers scoped questions, cites payments, previews changes and generates investigation PDFs |
 | [Ledger validation](backend/trace_api/models.py) | Checks balances, timestamps, references, IDs and integer paise |
 | [Temporal graph](backend/trace_api/flow.py) | Computes minimum and maximum possible exposure per payment and closing balance |
 | [Behavioural review](backend/trace_api/behaviour.py) | Fits an Isolation Forest against pre-incident peers and reports feature comparisons |

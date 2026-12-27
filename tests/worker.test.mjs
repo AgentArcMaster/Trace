@@ -13,6 +13,12 @@ const sample=async()=>await (await call('/api/v1/demo')).json()
 
 test('built module serves the client and seekable assets',async()=>{
   assert.match(await (await call('/')).text(),/Open workspace/)
+  assert.match(await (await call('/')).text(),/connections.html\?iris=1/)
+  for(const asset of ['ui.js','answer.mjs','plan.mjs','report.mjs','iris.css']){
+    const response=await call('/iris/'+asset)
+    assert.equal(response.status,200)
+    assert.match(response.headers.get('content-type'),asset.endsWith('.css')?/css/:/javascript/)
+  }
   assert.match(await (await call('/workspace.html')).text(),/data-mode="hosted"/)
   for(const asset of ['workspace.js','review.js','flow.mjs','investigate.css','graph.js']){
     assert.equal((await call('/'+asset)).status,200)

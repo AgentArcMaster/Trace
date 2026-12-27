@@ -6,6 +6,8 @@ The development server exposes [OpenAPI](http://127.0.0.1:8000/openapi.json) and
 
 ## Resources
 
+[IRIS](iris.md) resolves questions and exports PDFs in the browser. Timing and amount previews reuse the stateless analysis endpoint. No API key or separate chat endpoint is required.
+
 | Method | Path | Result |
 | --- | --- | --- |
 | GET | `/health` | Process status and version |
