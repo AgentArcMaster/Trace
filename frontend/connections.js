@@ -270,21 +270,28 @@ picker.oncancel=event=>{if(busy)event.preventDefault()}
 async function run(entries,isDemo=false){
   if(busy)return
   lock(true)
-  const feedback=picker.open?notice:$('#error')
+  const feedback=picker.open?notice:$('#busy')
+  $('#error').hidden=true
   feedback.hidden=false
   try{
     if(isDemo)entries=(await samples()).map(ledger=>({ledger}))
     if(entries.length<2||entries.length>MAX_CASES)throw Error('Choose 2–12 cases.')
     const rows=[]
-    for(const {ledger,id} of entries){
-      feedback.textContent='Analysing complaint '+(rows.length+1)+' of '+entries.length+'…'
-      const record=id?await snapshot(id):await calculate(ledger)
-      rows.push({id,ledger,record})
+    for(let offset=0;offset<entries.length;offset+=3){
+      feedback.textContent='Checking '+entries.length+' complaints · '+offset+' complete'
+      const group=await Promise.all(entries.slice(offset,offset+3).map(async({ledger,id})=>{
+        const record=id?await snapshot(id):await calculate(ledger)
+        return {id,ledger,record}
+      }))
+      rows.push(...group)
     }
     feedback.textContent=''
     present(rows,isDemo)
   }catch(err){
-    feedback.textContent=err.message
+    feedback.textContent=''
+    const message=picker.open?notice:$('#error')
+    message.hidden=false
+    message.textContent=err.message
     if(!index)$('#status').textContent='Select synthetic complaints to compare.'
     if(!picker.open)$('#demo').hidden=false
   }finally{lock(false)}

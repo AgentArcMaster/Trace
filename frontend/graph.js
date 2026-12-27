@@ -3,17 +3,18 @@ import { $, money } from './common.js'
 const viewport=$('.viewport'), root=$('#network')
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
 const positions=new Map()
-let zoom=1, dx=0, dy=0, focus=false, heat=false, drag=null, last, buttons=new Map()
+let zoom=1, dx=0, dy=0, focus=false, heat=false, drag=null, last, buttons=new Map(),autoFit=true
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
 const paint=(x,total)=>x===0?'zero':x<=total*.01?'small':x<=total*.25?'medium':'large'
 const selectedKey=()=>last?.selected
 
 function transform(){
-  viewport.classList.toggle('zoomed',zoom!==1)
+  viewport.classList.toggle('zoomed',!autoFit)
   root.style.transform=`translate(${dx}px,${dy}px) scale(${zoom})`
   $('#zoom').textContent=Math.round(zoom*100)+'%'
 }
 function magnify(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
+  autoFit=false
   const next=clamp(zoom*factor,.35,2.8)
   dx=x-(x-dx)*next/zoom
   dy=y-(y-dy)*next/zoom
@@ -21,7 +22,7 @@ function magnify(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
   transform()
 }
 function centre(){
-  zoom=1;dx=dy=0
+  zoom=1;dx=dy=0;autoFit=true
   transform()
 }
 export function resetMap(){
@@ -36,15 +37,15 @@ $('#fit').onclick=()=>{resetMap();redraw()}
 $('#focus').onclick=()=>{focus=!focus;positions.clear();centre();redraw()}
 for(const id of ['heat','amounts'])$('#'+id).onclick=()=>{heat=id==='heat';redraw()}
 viewport.addEventListener('wheel',e=>{
-  if(e.ctrlKey)return
+  if(e.ctrlKey||!e.shiftKey)return
   e.preventDefault()
   const rect=viewport.getBoundingClientRect()
-  magnify(Math.exp(-clamp(e.deltaY,-100,100)*.002),e.clientX-rect.left,e.clientY-rect.top)
+  magnify(Math.exp(-clamp(e.deltaY||e.deltaX,-100,100)*.002),e.clientX-rect.left,e.clientY-rect.top)
 },{passive:false})
 viewport.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return
   const btn=e.target.closest('.vertex')
-  if(e.pointerType==='touch'&&!btn&&zoom===1&&!viewport.classList.contains('overflowing'))return
+  if(e.pointerType==='touch'&&!btn&&autoFit&&!viewport.classList.contains('overflowing'))return
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,btn,moved:false,pan:[dx,dy]}
   if(btn)drag.point={...btn.point}
 }
@@ -53,6 +54,7 @@ viewport.onpointermove=e=>{
   const x=e.clientX-drag.x, y=e.clientY-drag.y
   if(!drag.moved&&Math.hypot(x,y)<5)return
   if(!drag.moved){
+    autoFit=false
     viewport.setPointerCapture(e.pointerId)
     viewport.classList.add('moving')
     drag.moved=true
@@ -98,7 +100,10 @@ function paths(){
       `M${x} ${y} C${x+bend} ${my} ${end.x+bend} ${my} ${end.x} ${end.y}`
     const active=sender===selectedKey()||recipient===selectedKey()
     const hue=heat?buttons.get(recipient).dataset.tone:''
-    return `<path class="path ${active?'active':''}" data-tone="${hue}" d="${path}"/>`+
+    // Position the direction mark on the curve, away from node labels.
+    const angle=Math.atan2((side?2:1)*(end.y-y),(side?1:2)*(end.x-x))*180/Math.PI
+    const arrow=`<path class="direction" transform="translate(${mx+(side?0:bend*.75)} ${my+(side?bend*.75:0)}) rotate(${angle})" d="M-4 -3.5 1 0 -4 3.5"/>`
+    return `<path class="path ${active?'active':''}" data-tone="${hue}" d="${path}"/>`+arrow+
       `<path class="flow-dot" style="animation-delay:-${i%6*.35}s" d="${path}"/>`
   }).join('')
 }
@@ -128,6 +133,11 @@ export function drawGraph(options){
   const layers=[...groups.values()], breadth=Math.max(...layers.map(l=>l.length))
   const w=Math.max(width,mobile?breadth*102:layers.length*147)
   const h=Math.max(height,mobile?layers.length*116:breadth*125)
+  if(autoFit){
+    zoom=Math.max(.65,Math.min(1,width/w,height/h))
+    dx=(width-w*zoom)/2
+    dy=(height-h*zoom)/2
+  }
   root.style.width=w+'px'
   root.style.height=h+'px'
   svg.setAttribute('width',w)
@@ -174,9 +184,9 @@ export function drawGraph(options){
   $('#legend').hidden=!heat
   $('#map-label').textContent=heat?'Maximum disputed funds at ledger close':'Amounts received so far'
   const point=buttons.get(selected)?.point
-  if(point&&(w>width||h>height||options.reveal)){
+  if(point&&(w*zoom>width+1||h*zoom>height+1||options.reveal)){
     revealPoint(point)
   }
-  viewport.classList.toggle('overflowing',w>width||h>height)
+  viewport.classList.toggle('overflowing',w*zoom>width+1||h*zoom>height+1)
   transform()
 }

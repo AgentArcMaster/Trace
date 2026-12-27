@@ -1,0 +1,9 @@
+{
+  "name": "trace-forensics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node hosted/vercel-build.mjs",
+    "test": "node hosted/build.mjs && node --test tests/*.test.mjs"
+  }
+}

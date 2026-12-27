@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="investigate.css">
   <link rel="stylesheet" href="patterns.css">
+  <link rel="stylesheet" href="investigation-shell.css">
   <script type="module" src="workspace.js"></script>
 </head>
 <body>
@@ -18,7 +19,8 @@
   <span class="mode">Synthetic data only</span>
   <a class="cross-view" href="connections.html">Linked complaints ↗</a>
   <button class="cases" id="library"><span data-icon="list"></span> Cases</button>
-  <button class="pill" id="export" disabled>Export report <span data-icon="download"></span></button>
+  <div data-iris></div>
+  <button class="pill" id="export" aria-label="Export report" title="Download case JSON" disabled>Export <span class="full-label">report</span><span data-icon="download"></span></button>
 </header>
 <main class="wrap" id="main">
   <div id="loading" role="status">Loading case…</div>
@@ -61,7 +63,7 @@
         </div>
         <div id="legend" hidden><span>Maximum at close</span><i></i>₹0<i></i>≤ 1%<i></i>≤ 25%<i></i>&gt; 25%<span>of dispute</span></div>
         <div class="viewport" aria-label="Payment network"><div id="network"></div></div>
-        <div class="map-note"><span id="map-label"></span><span>Drag to move · Scroll to zoom</span></div>
+        <div class="map-note"><span id="map-label"></span><span>Drag to move · Shift + scroll to zoom</span><a class="jump" href="#selected">Details ↓</a></div>
         <div class="timeline"><button id="replay"><span data-icon="play"></span>Replay</button>
           <button class="tool" id="prev" aria-label="Previous transfer" data-icon="back"></button>
           <input aria-label="Transfers" id="progress" type="range" min="1" step="1" value="1">
@@ -69,7 +71,7 @@
           <output id="count" for="progress"></output><span id="asof"></span>
         </div>
       </div>
-      <aside id="selected" aria-live="polite"></aside>
+      <aside id="selected" aria-live="polite" tabindex="-1"></aside>
     </section>
     <section class="panel" id="patterns" hidden aria-label="Network review">
       <details class="network-limit" id="rapid-review" hidden>
@@ -97,7 +99,7 @@
             <p id="rank-note"></p>
             <p id="score-terms" hidden></p>
             <p>Faster sequences, similar amounts and quick forwarding raise the score. Repeated payer–payee pairs before the dispute lower it. Missing history can make new links look more unusual.</p>
-            <a class="link" href="https://github.com/AgentArcMaster/Trace/blob/main/docs/network.md" target="_blank" rel="noopener">Model and validation ↗</a>
+            <a class="link" href="validation.html">Validation results ↗</a>
           </details>
           <p id="alternative"></p>
         </div>
@@ -141,7 +143,7 @@
       </div>
       <p class="hint">Checks match the payee, exact amount and time within five minutes. A match alone cannot establish authenticity.</p>
     </section>
-    <footer><span id="context"></span><a href="./#method">About the method</a></footer>
+    <footer><span id="context"></span><a href="connections.html">Linked complaints ↗</a><a href="validation.html">Validation results ↗</a><a href="./#method">About the method</a></footer>
   </div>
 </main>
 <dialog id="picker" aria-label="Investigations">

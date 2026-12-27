@@ -7,6 +7,7 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="connections.css">
+  <link rel="stylesheet" href="investigation-shell.css">
   <script type="module" src="connections.js"></script>
 </head>
 <body>
@@ -15,7 +16,8 @@
   <a href="./" aria-label="TRACE home" data-brand></a>
   <span>Synthetic data only</span>
   <a href="workspace.html" id="single">Workspace ↗</a>
-  <button class="pill" id="export" disabled>Export report <span data-icon="download"></span></button>
+  <div data-iris></div>
+  <button class="pill" id="export" aria-label="Export report" title="Download comparison JSON" disabled>Export <span class="full-label">report</span><span data-icon="download"></span></button>
 </header>
 <main id="main" class="wrap">
   <div class="intro">
@@ -25,6 +27,7 @@
       <button id="choose" class="pill outline"><span data-icon="list"></span> Choose cases</button>
     </div>
   </div>
+  <p role="status" id="busy"></p>
   <p role="alert" id="error" hidden></p>
   <div id="results" hidden>
     <div class="board">
@@ -69,7 +72,7 @@
       <p>Links cannot prove who controls an account, whether the same money moved onward or whether fraud occurred. Exposure ranges are calculated independently. Never add them across complaints.</p>
       <a class="text" href="https://github.com/AgentArcMaster/Trace/blob/main/docs/connections.md" target="_blank" rel="noopener">Read the method ↗</a>
     </details>
-    <footer>TRACE &nbsp; / &nbsp; Synthetic investigations <span>Human review required</span></footer>
+    <footer>TRACE &nbsp; / &nbsp; Synthetic investigations <a class="text" href="validation.html">Validation results ↗</a><a class="text" href="workspace.html">Workspace ↗</a><span>Human review required</span></footer>
   </div>
 </main>
 <dialog id="picker" aria-labelledby="choose-title">

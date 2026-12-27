@@ -63,7 +63,12 @@ mobile.onclick=()=>{
   mobile.setAttribute('aria-expanded',open)
 }
 document.addEventListener('click',e=>{if(!e.target.closest('header button'))collapse()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')collapse()})
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return
+  const toggle=menus.find(btn=>btn.getAttribute('aria-expanded')==='true')
+  if(toggle){collapse(true);toggle.focus()}
+  else if($('#links').classList.contains('open')){collapse();mobile.focus()}
+})
 nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))collapse()})
 
 const orb=$('#orb'), trail=$('#trail'), hero=$('.hero'), cinema=$('#cinema')
@@ -93,7 +98,7 @@ function render(){
     before=scrollY
   }
   const duration=hero.offsetHeight-$('.stage').offsetHeight
-  const progress=duration>0 ? clip(scrollY/duration):0
+  const progress=!paused&&duration>0 ? clip(scrollY/duration):0
   const out=clip(progress*5.2)
   hero.style.setProperty('--out',out)
   hero.style.setProperty('--intro',1-out)

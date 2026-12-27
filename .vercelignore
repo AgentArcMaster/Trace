@@ -1,0 +1,7 @@
+# The Vercel client uses browser snapshots and stateless JS analysis.
+api/index.py
+requirements.txt
+backend/
+tests/
+docs/
+dist/

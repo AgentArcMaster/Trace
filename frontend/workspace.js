@@ -108,6 +108,7 @@ function renderGraph(reveal=false){
   $('#replay').disabled=edges.length<2
   drawGraph({edges:slice,selected,choose,nodes,dispute:record.summary.disputed_paise,reveal})
   const account=node(selected)
+  text('.map-note .jump',selected+' ↓')
   const related=slice.filter(e=>e.sender===selected||e.recipient===selected)
   const info=$('#selected')
   info.scrollTop=0
@@ -120,6 +121,8 @@ function renderGraph(reveal=false){
     return el
   }
   line('div','eyebrow','Account details')
+  const back=line('a','jump','↑ Flow map')
+  back.href='#graph'
   line('h2','',selected)
   line('div','eyebrow','Disputed funds at ledger close')
   line('div','stat',range(account.retained))

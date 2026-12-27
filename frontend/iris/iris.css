@@ -6,7 +6,7 @@ button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulati
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #a6baff;outline-offset:3px}
 button:hover{color:#d0ddff}
-#launch{display:flex;align-items:center;gap:.65rem;position:fixed;bottom:1.4rem;right:2rem;z-index:50;padding:.61rem 1.14rem .61rem .75rem;border-radius:3rem;border:1px solid #718bfd;background:linear-gradient(111deg,#203881,#151e47 65%);box-shadow:0 8px 30px #0009,0 0 16px #456aff32;font-size:1rem;color:white}
+#launch{display:flex;align-items:center;white-space:nowrap;gap:.48rem;padding:.49rem 1rem .49rem .65rem;border-radius:3rem;border:1px solid #526cc9;background:linear-gradient(111deg,#223978,#151e47 75%);box-shadow:0 0 20px #456aff22;font-size:.92rem;color:white;transition:transform .2s,background .2s}
 #launch:hover{background:#243979;transform:translateY(-2px)}
 #launch svg{width:1.7rem;height:1.7rem}
 dialog{position:fixed;margin:0 0 0 auto;width:min(100%,31rem);border:0;border-left:1px solid #303a57;background:#0b0e18;padding:0;height:100dvh;max-width:100%;max-height:100dvh;color:inherit;overflow:hidden;box-shadow:-28px 0 100px #0008}
@@ -71,7 +71,9 @@ footer svg{width:1.05rem}
 #ask:enabled:hover{background:white}
 #limit{margin-top:.74rem;font-size:.79rem;color:#9da9c6;text-align:center}
 @media(max-width:600px){
- #launch{right:1rem;bottom:.85rem;padding:.57rem .91rem .57rem .57rem;font-size:.93rem}
+ #launch{padding:.4rem .7rem .4rem .4rem;font-size:.82rem;gap:.28rem}
+ #launch svg{width:1.45rem;height:1.45rem}
+ .prefix{display:none}
  header{padding:.95rem 1rem;gap:.5rem}
  main{padding-inline:1rem}
  form{padding-inline:.9rem}
@@ -79,6 +81,7 @@ footer svg{width:1.05rem}
  #orb{width:8.5rem}
  #engine,#pdf{font-size:.8rem}
 }
+@media(max-width:355px){#launch span{display:none}#launch{padding:.4rem}}
 @media(max-height:760px){#orb{width:6.5rem}#intro{padding-top:0}#prompts{margin-top:.9rem}#prompts button{padding:.65rem}h1{font-size:1.56rem}}
 @media(max-width:370px){#composer{padding-inline:.7rem}#ask{padding-inline:.9rem}header{padding-block:.7rem}#intro p{font-size:.93rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

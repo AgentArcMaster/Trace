@@ -47,10 +47,10 @@ function paint(canvas,time){
 }
 
 export function mountIris(getContext,navigate){
-  const host=add(document.body,'div')
+  const host=document.querySelector('[data-iris]')
   const dom=host.attachShadow({mode:'open'})
   dom.innerHTML=`<link rel="stylesheet" href="iris/iris.css">
-    <button id="launch" hidden>${logo} Ask IRIS</button>
+    <button id="launch" hidden aria-label="Ask IRIS" title="Ask IRIS" aria-haspopup="dialog">${logo}<span><span class="prefix">Ask </span>IRIS</span></button>
     <dialog aria-label="Ask IRIS">
       <header>${logo}<div class="crop"><div class="name">IRIS</div><div id="scope"></div></div>
         <button class="icon" id="config" aria-label="IRIS settings" aria-expanded="false">${sliders}</button>
@@ -227,7 +227,8 @@ export function mountIris(getContext,navigate){
     if(dialog.open)return
     welcome();settings(false)
     dialog.showModal()
-    input.focus({preventScroll:true})
+    host.toggleAttribute('data-open',true)
+    if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
     animate()
   }
   $('#reset').onclick=()=>{reset();settings(false)}
@@ -236,6 +237,7 @@ export function mountIris(getContext,navigate){
   $('#launch').onclick=open
   $('#close').onclick=()=>dialog.close()
   dialog.onclose=()=>{
+    host.removeAttribute('data-open')
     cancelAnimationFrame(frame)
     if(busy){token++;controller.abort();lock(false);add(thread,'p','',translate()('Stopped','रुका','বন্ধ'))}
   }

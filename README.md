@@ -6,9 +6,9 @@ A customer pays ₹20 for tea. Later, the payment appears in a fraud investigati
 
 TRACE answers those questions separately. Its investigation workspace reconstructs each disputed transfer across a synthetic bank ledger, computes feasible ranges in paise, and adds behavioural context for human review. Investigators can compare complaints to find shared recipients and indirect connections.
 
-[Run locally](#run-locally) · [Ask IRIS](docs/iris.md) · [Linked complaints](docs/connections.md) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
+[Open TRACE](https://trace-forensics.vercel.app) · [Run locally](#run-locally) · [Ask IRIS](docs/iris.md) · [Linked complaints](docs/connections.md) · [Network review](docs/network.md) · [API contract](docs/api.md) · [How the bounds work](docs/method.md)
 
-> **Research prototype · Synthetic data only.** Run on localhost. TRACE has no authentication or bank connection. It cannot freeze accounts, establish guilt, or verify that a receipt is authentic.
+> **Research prototype · Synthetic data only.** TRACE has no authentication or bank connection. It cannot freeze accounts, establish guilt, or verify that a receipt is authentic.
 
 ## Validation results
 
@@ -82,24 +82,15 @@ Use **Choose cases** to compare 2–12 saved cases or import a batch of syntheti
 
 ### Two ways to run TRACE
 
-The local FastAPI service uses SciPy, scikit-learn and SQLite. The private hosted app runs a [JavaScript service](hosted/worker.mjs) that recalculates each new investigation on demand and stores snapshots and receipt checks in the browser. Hosted inputs go to the service for processing. Use synthetic data only. Hosted limits are 3 MB, 2,000 accounts, 10,000 transfers and 250 connected transfers per ledger. Use ISO timestamps with an offset and up to millisecond precision there.
+The local FastAPI service uses SciPy, scikit-learn and SQLite. The hosted app runs a [JavaScript service](hosted/worker.mjs) that recalculates each new investigation on demand and stores snapshots and receipt checks in the browser. Hosted inputs go to the service for processing. Use synthetic data only. Hosted limits are 3 MB, 2,000 accounts, 10,000 transfers and 250 connected transfers per ledger. Use ISO timestamps with an offset and up to millisecond precision there.
 
 The two solvers use independent algorithms for the same financial bounds. The hosted Isolation Forest uses its own seeded trees, so exact anomaly percentiles and review flags can differ. The small JSON files in `frontend/media` are regression fixtures and never supply live case results.
 
 ### Deploy to Vercel
 
-TRACE includes a Vercel deployment configuration through [vercel.json](vercel.json).
+Import the repository at its root and deploy `main` with [vercel.json](vercel.json). Vercel builds the static client and serves two stateless functions. Hosted analysis and IRIS work without an API key. Browser snapshots stay on the domain where you saved them. See the [Vercel deployment guide](docs/vercel.md) for details.
 
-1. Import the repository into Vercel.
-2. Set the project root to the repository root.
-3. Deploy the `main` branch.
-4. No build command is required.
-
-The FastAPI service is exposed under `/api/v1`, and the existing frontend is served from the repository. See the [Vercel deployment guide](docs/vercel.md) for setup details.
-
-Vercel functions use temporary local storage, so saved SQLite cases are not durable across instances. Use synthetic records only until persistent storage and authentication are configured.
-
-### Call the API directly
+### Call the local API directly
 
 Open [the interactive API reference](http://127.0.0.1:8000/docs). Choose **POST /api/v1/cases/demo**, click **Try it out**, then **Execute**. Repeat with `late_credit=true` and compare the edges.
 
