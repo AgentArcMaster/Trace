@@ -17,6 +17,7 @@ The development server exposes [OpenAPI](http://127.0.0.1:8000/openapi.json) and
 | POST | `/api/v1/cases` | Analyses a submitted ledger and saves a new case |
 | GET | `/api/v1/cases` | Newest summaries first, with `limit` (1–100) and `offset` |
 | GET | `/api/v1/cases/{id}` | Case summary, analysis and evidence |
+| DELETE | `/api/v1/cases/{id}` | Removes a local case and all its receipt checks atomically. Returns 204 or 404 for an unknown ID. |
 | POST | `/api/v1/cases/{id}/evidence` | Appends a structured receipt check |
 | GET | `/api/v1/cases/{id}/report` | Downloads the same case as a JSON attachment |
 
@@ -25,6 +26,16 @@ Use `GET /api/v1/demo?example=relay` or `GET /api/v1/demo?example=payroll` for t
 The what-if editor submits a revised ledger to `/api/v1/analyse`. It uses the same validation and analysis as case creation. Its temporary ID is for the response only. Save a scenario via `POST /api/v1/cases` with the revised ledger to obtain a persistent local ID. Receipts are never copied across scenarios.
 
 The hosted Worker implements the stateless `GET /api/v1/demo` and `POST /api/v1/analyse` endpoints. The hosted client handles saved cases, evidence checks and report downloads in the browser. See [runtime differences](../README.md#two-ways-to-run-trace).
+
+## Saved investigations
+
+In **Cases → Manage cases**, select snapshots to download a JSON array of case reports. Select exactly one to delete it with its receipt checks. Deleting the open case closes any unsaved scenario after confirmation. Browser storage and SQLite are separate. Downloaded reports are outside TRACE and omit the original background ledger. Keep the original synthetic JSON for replay.
+
+## Hosted demo safeguards
+
+The Worker accepts a runtime secret named `TRACE_PASSWORD`. Set it to a long random ASCII password before sharing the demo over HTTPS. The browser prompts for username `trace` and that password. An empty secret denies access. With no binding the existing private hosting gate or the loopback development server must provide isolation. Credentials protect the service only. They do not encrypt or isolate browser storage between users sharing a browser profile.
+
+The hosted analysis endpoint counts up to 3,000,000 bytes while streaming (413), allows 15 seconds for upload (408), and checks a five-second calculation budget between analysis steps (503). Each Worker instance handles up to four concurrent analyses with a burst of 60 requests and one token replenished per second (429). For global quotas and hard CPU limits, use the hosting platform. The local API remains a single-user synthetic demo.
 
 ## Create a case
 

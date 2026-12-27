@@ -97,6 +97,11 @@ td:first-child{color:#aaa}
 .sample-links a{background:#222742;padding:.95rem;border-radius:7px;color:#d2dbff;text-align:center;flex:1;white-space:nowrap}
 .sample-links a:hover{background:#353f76}
 .saved{padding-inline:0;font-size:1rem;display:grid}
+#saved .case-row{display:flex;align-items:center;gap:.75rem}
+#saved .saved{flex:1;min-width:0}
+#saved input{flex:none}
+#saved input{width:1.1rem;height:1.1rem}
+#case-message{overflow-wrap:anywhere}
 #more{margin-top:1rem}
 @media(max-width:1000px){
  #graph{grid-template-columns:1fr}

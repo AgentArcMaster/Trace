@@ -19,7 +19,9 @@ class Store:
                 yield db
 
     def init(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not self.path.exists():
+            self.path.touch(mode=0o600)
         with self.connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS cases (
@@ -65,6 +67,12 @@ class Store:
                 analysis=Analysis.model_validate_json(record[1]),
                 evidence=[Evidence.model_validate_json(row[0]) for row in checks],
             )
+
+    def delete(self, case_id: str) -> bool:
+        """Remove the snapshot and its checks in one transaction, including older schemas."""
+        with self.connect() as db:
+            db.execute("DELETE FROM evidence WHERE case_id = ?", (case_id,))
+            return db.execute("DELETE FROM cases WHERE id = ?", (case_id,)).rowcount == 1
 
     def append(self, case_id: str, evidence: Evidence) -> bool:
         with self.connect() as db:

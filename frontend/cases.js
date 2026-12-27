@@ -4,11 +4,12 @@ export const hosted=document.documentElement.dataset.mode==='hosted'
 const prefix='trace:v3:case:'
 const key=id=>prefix+id
 
-async function request(path,body){
-  const options=body===undefined?{}:{
+async function request(path,body,method='GET'){
+  const options=body===undefined?{method}:{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
   }
   const response=await fetch('/api/v1/'+path,options)
+  if(response.status===204)return
   if(!response.headers.get('content-type')?.includes('application/json'))
     throw Error('Could not reach the TRACE analysis service. Reload the workspace.')
   const data=await response.json()
@@ -28,8 +29,17 @@ export async function create(ledger){
   if(hosted)return save(await calculate(ledger))
   return request('cases',ledger)
 }
-export async function snapshot(id){
+function validateID(id){
   if(!/^[a-f0-9]{32}$/.test(id))throw Error('Invalid saved case ID.')
+}
+export async function removeCase(id){
+  validateID(id)
+  if(hosted)localStorage.removeItem(key(id))
+  else await request('cases/'+id,undefined,'DELETE')
+}
+
+export async function snapshot(id){
+  validateID(id)
   if(!hosted)return request('cases/'+id)
   const row=localStorage.getItem(key(id))
   if(!row)throw Error('Case unavailable in this browser. Choose another case.')
@@ -76,6 +86,16 @@ export async function attach(record,input) {
   save({...record,evidence:[...receipts,evidence]})
   record.evidence=receipts
   return evidence
+}
+
+export async function exportCases(ids){
+  const cases=[]
+  for(const id of ids)cases.push(await snapshot(id))
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(cases,null,2)],{type:'application/json'}))
+  link.download='trace-saved-cases.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
 
 export function download(record,scenario) {

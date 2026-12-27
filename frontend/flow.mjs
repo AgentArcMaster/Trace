@@ -50,7 +50,7 @@ function residualNetwork(size, arcs) {
   return {edges,send}
 }
 
-export function buildFlow(ledger) {
+export function buildFlow(ledger,checkTime=()=>{}) {
   const amount=ledger.disputed_paise
   const balances=new Map(Object.entries(ledger.opening_balances_paise))
   const arcs=[], last=new Map(), payments=new Map(), terminal=new Map(), seen=new Set()
@@ -101,6 +101,7 @@ export function buildFlow(ledger) {
     return edges.map((e,j)=>j===i?value:e.back.left)
   }
   function bounds(i){
+    checkTime()
     if(i===undefined)return {minimum_paise:0,maximum_paise:0}
     return {minimum_paise:extreme(i,false),maximum_paise:extreme(i,true)}
   }

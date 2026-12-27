@@ -12,6 +12,7 @@
   <script type="module" src="workspace.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to investigation</a>
 <header class="bar wrap">
   <a href="./" aria-label="TRACE home" data-brand></a>
   <span class="mode">Synthetic data only</span>
@@ -19,7 +20,7 @@
   <button class="cases" id="library"><span data-icon="list"></span> Cases</button>
   <button class="pill" id="export" disabled>Export report <span data-icon="download"></span></button>
 </header>
-<main class="wrap">
+<main class="wrap" id="main">
   <div id="loading" role="status">Loading case…</div>
   <div id="error" role="alert" hidden></div>
   <div id="case" hidden>
@@ -71,6 +72,11 @@
       <aside id="selected" aria-live="polite"></aside>
     </section>
     <section class="panel" id="patterns" hidden aria-label="Network review">
+      <details class="network-limit" id="rapid-review" hidden>
+        <summary></summary>
+        <p>Each account sent 80–120% of an incoming payment within three minutes. This separate rule caught more coordinated cases and flagged more ordinary cases in the <a class="link" href="validation.html" target="_blank" rel="noopener">synthetic benchmark ↗</a>. Check for routine settlements before drawing conclusions.</p>
+        <div id="rapid-pairs"></div>
+      </details>
       <div class="review-grid">
         <div class="queue">
           <div class="queue-title"><h2>Patterns</h2><span id="queue-total"></span></div>
@@ -89,6 +95,7 @@
           <div id="rank-factors"></div>
           <details><summary>How scoring works</summary>
             <p id="rank-note"></p>
+            <p id="score-terms" hidden></p>
             <p>Faster sequences, similar amounts and quick forwarding raise the score. Repeated payer–payee pairs before the dispute lower it. Missing history can make new links look more unusual.</p>
             <a class="link" href="https://github.com/AgentArcMaster/Trace/blob/main/docs/network.md" target="_blank" rel="noopener">Model and validation ↗</a>
           </details>
@@ -103,7 +110,7 @@
           <tbody id="pattern-transfers"></tbody>
         </table></div>
       </section>
-      <p class="network-limit">Scores only set review order. Synthetic training data cannot establish fraud or intent. <a class="link" href="?demo=relay&amp;panel=patterns">Relay demo</a> · <a class="link" href="?demo=payroll&amp;panel=patterns">Payroll example</a></p>
+      <p class="network-limit">Scores only set review order. A low score can miss split transfers. No score establishes intent. <a class="link" href="?demo=relay&amp;panel=patterns">Relay demo</a> · <a class="link" href="?demo=payroll&amp;panel=patterns">Payroll example</a></p>
     </section>
     <section id="ledger" class="panel" hidden>
       <div class="head"><h2>Transfer history</h2><span>Posting time · IST</span></div>
@@ -137,7 +144,7 @@
     <footer><span id="context"></span><a href="./#method">About the method</a></footer>
   </div>
 </main>
-<dialog id="picker">
+<dialog id="picker" aria-label="Investigations">
   <div class="head"><h2>Investigations</h2><button class="round" id="dismiss" aria-label="Close cases" data-icon="close"></button></div>
   <div class="sample-links"><a id="compare-cases" href="connections.html?pick=1">Link saved complaints ↗</a></div>
   <p>Explore a synthetic investigation.</p>
@@ -150,10 +157,16 @@
     <div id="import-message" role="status"></div>
     <p id="sample-note"></p>
     <h3>Saved cases</h3>
+    <button type="button" class="link" id="manage" aria-expanded="false" aria-controls="case-actions">Manage cases</button>
+    <div class="actions" id="case-actions" hidden>
+      <button type="button" class="link" id="batch-export" disabled>Export selected</button>
+      <button type="button" class="link" id="delete-case" disabled>Delete one case</button>
+    </div>
+    <div id="case-message" role="status"></div>
     <div id="saved"></div><button class="link" id="more">More cases</button>
   </div>
 </dialog>
-<dialog class="review" id="model">
+<dialog class="review" id="model" aria-label="What if?">
   <div class="head"><h2>What if?</h2><button class="round" aria-label="Close what-if editor" data-close data-icon="close"></button></div>
   <p>Change a posting and recalculate the whole ledger. Your original case and its receipts stay separate.</p>
   <form id="experiment">
@@ -166,7 +179,7 @@
     <button class="pill" id="run" type="submit">Recalculate <span data-icon="arrow"></span></button>
   </form>
 </dialog>
-<dialog class="review" id="explanation">
+<dialog class="review" id="explanation" aria-labelledby="reason-title">
   <div class="head"><h2 id="reason-title"></h2><button class="round" data-close aria-label="Close details" data-icon="close"></button></div>
   <p id="reason"></p><div id="detail"></div>
   <p id="qualifier"></p>

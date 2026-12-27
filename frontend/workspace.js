@@ -1,7 +1,7 @@
 import { $, all, money, range, time, icon } from './common.js'
 import { drawGraph, resetMap } from './graph.js'
 import { edit, compare, explain } from "./review.js"
-import { create, listCases, loadCase, hosted, attach, download, demoPath, calculate } from './cases.js'
+import { create, removeCase, exportCases, listCases, loadCase, hosted, attach, download, demoPath, calculate } from './cases.js'
 import { showPatterns } from './patterns.js'
 import {mountIris} from './iris/ui.js'
 
@@ -39,14 +39,18 @@ const iris=mountIris(()=>({mode:'case',record,ledger,scenario,selected,calculate
     const item=all('#history article').find(row=>row.dataset.receipt===ref.id)
     if(item){
       item.scrollIntoView({block:'center'})
-      item.animate([{backgroundColor:'#405798'},{}],{duration:2000})
+      item.tabIndex=-1
+      item.focus({preventScroll:true})
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)item.animate([{backgroundColor:'#405798'},{}],{duration:2000})
       return
     }
   }else if(ref.type==='tx'){
     switchView('ledger')
     const row=$('#ledger tbody').rows[edges.findIndex(e=>e.id===ref.id)]
     row.scrollIntoView({block:'center',inline:'nearest'})
-    row.animate([{backgroundColor:'#405798'},{}],{duration:2000})
+    row.tabIndex=-1
+    row.focus({preventScroll:true})
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{backgroundColor:'#405798'},{}],{duration:2000})
     return
   }else{
     progress.value=edges.length
@@ -297,11 +301,62 @@ form.onsubmit=async e=>{
   }finally{submit.disabled=false}
 }
 
-let offset=0
+let offset=0, listVersion=0
+const checkedCases=()=>all('#saved input:checked')
+function updateActions(){
+  const count=checkedCases().length
+  $('#batch-export').disabled=!count
+  $('#delete-case').disabled=count!==1
+}
+function manage(open){
+  $('#manage').setAttribute('aria-expanded',String(open))
+  $('#case-actions').hidden=!open
+  for(const box of all('#saved input')){
+    box.hidden=!open
+    box.checked=false
+  }
+  text('#case-message','')
+  updateActions()
+}
+$('#manage').onclick=()=>manage($('#case-actions').hidden)
+$('#saved').onchange=updateActions
+async function manageSelected(remove){
+  const boxes=checkedCases()
+  if(!boxes.length||remove&&boxes.length!==1)return
+  const first=boxes[0]
+  const current=first.value===original?.summary.id
+  if(remove&&!confirm('Delete “'+first.dataset.title+'” and all its receipt checks?'+
+    (current&&scenario?' Your unsaved scenario will close.':'')+' This cannot be undone.'))return
+  const actions=$('#case-actions')
+  if(actions.inert)return
+  actions.inert=true
+  text('#case-message',remove?'Deleting case…':'Preparing export…')
+  try{
+    if(remove){
+      await removeCase(first.value)
+      if(current){
+        location.replace('?library=1')
+        return
+      }
+      offset=0
+      $('#saved').replaceChildren()
+      await list()
+      text('#case-message','Case and receipt checks deleted.')
+    }else{
+      await exportCases(boxes.map(box=>box.value))
+      text('#case-message','Exported '+boxes.length+' case snapshots with receipt checks.')
+    }
+  }catch(err){text('#case-message',err.message)}
+  finally{actions.inert=false;updateActions()}
+}
+$('#batch-export').onclick=()=>manageSelected(false)
+$('#delete-case').onclick=()=>manageSelected(true)
 async function list(){
   $('#more').disabled=true
+  const version=++listVersion
   try{
     const rows=await listCases(offset)
+    if(version!==listVersion)return
     if(!rows.length && !offset)text('#saved','No saved investigations.')
     for(const s of rows){
       const link=document.createElement('a')
@@ -311,17 +366,26 @@ async function list(){
       const sub=document.createElement('span')
       sub.textContent=money(s.disputed_paise)+' · '+s.transfers+' transfers · '+new Date(s.created_at).toLocaleString('en-IN')
       link.append(sub)
-      $('#saved').append(link)
+      const row=document.createElement('div'), box=document.createElement('input')
+      row.className='case-row'
+      box.type='checkbox'
+      box.value=s.id
+      box.dataset.title=s.title
+      box.hidden=$('#case-actions').hidden
+      box.setAttribute('aria-label','Select '+s.title+' · '+new Date(s.created_at).toLocaleString('en-IN'))
+      row.append(box,link)
+      $('#saved').append(row)
     }
     offset+=rows.length
     $('#more').hidden=rows.length<20
-  }catch(err){text('#saved',err.message)}
-  finally{$('#more').disabled=false}
+  }catch(err){if(version===listVersion)text('#saved',err.message)}
+  finally{if(version===listVersion)$('#more').disabled=false}
 }
 const pickerNote=hosted?'Live hosted analysis · Synthetic ledgers only · Up to 10,000 transfers / 3 MB. Snapshots stay in this browser.':'Local analysis · Synthetic ledgers only. Snapshots are stored in SQLite.'
 text('#sample-note',pickerNote)
 $('#library').onclick=()=>{
   stop()
+  manage(false)
   picker.showModal()
   offset=0;$('#saved').replaceChildren();list()
 }
@@ -437,6 +501,12 @@ function present(data,input,initial,preferred){
   iris(record)
 }
 async function init(){
+  if(!id&&params.get('library')==='1'){
+    text('#error','Choose a saved case or import a ledger from Cases.')
+    $('#error').hidden=false
+    $('#library').click()
+    return
+  }
   if(id && !/^[a-f0-9]{32}$/.test(id))throw Error('Unknown case ID. Choose a case from the Cases menu.')
   ;({record:original,ledger:source}=await loadCase(id,when))
   present(original,source,panel,params.get('account'))
