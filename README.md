@@ -86,6 +86,19 @@ The local FastAPI service uses SciPy, scikit-learn and SQLite. The private hoste
 
 The two solvers use independent algorithms for the same financial bounds. The hosted Isolation Forest uses its own seeded trees, so exact anomaly percentiles and review flags can differ. The small JSON files in `frontend/media` are regression fixtures and never supply live case results.
 
+### Deploy to Vercel
+
+TRACE includes a Vercel deployment configuration through [vercel.json](vercel.json).
+
+1. Import the repository into Vercel.
+2. Set the project root to the repository root.
+3. Deploy the `main` branch.
+4. No build command is required.
+
+The FastAPI service is exposed under `/api/v1`, and the existing frontend is served from the repository. See the [Vercel deployment guide](docs/vercel.md) for setup details.
+
+Vercel functions use temporary local storage, so saved SQLite cases are not durable across instances. Use synthetic records only until persistent storage and authentication are configured.
+
 ### Call the API directly
 
 Open [the interactive API reference](http://127.0.0.1:8000/docs). Choose **POST /api/v1/cases/demo**, click **Try it out**, then **Execute**. Repeat with `late_credit=true` and compare the edges.
