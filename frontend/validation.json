@@ -1,0 +1,210 @@
+{
+  "model": "trace-network-v1",
+  "threshold": 70,
+  "seed": 27062026,
+  "cases": 400,
+  "postings": 200257,
+  "rules": {
+    "tp": 150,
+    "tn": 14,
+    "fp": 236,
+    "fn": 0,
+    "precision": 0.38860103626943004,
+    "recall": 1,
+    "f1": 0.5597014925373134,
+    "fpr": 0.944
+  },
+  "rapid": {
+    "tp": 121,
+    "tn": 198,
+    "fp": 52,
+    "fn": 29,
+    "precision": 0.6994219653179191,
+    "recall": 0.8066666666666666,
+    "f1": 0.7492260061919505,
+    "fpr": 0.208
+  },
+  "trace": {
+    "tp": 63,
+    "tn": 238,
+    "fp": 12,
+    "fn": 87,
+    "precision": 0.84,
+    "recall": 0.42,
+    "f1": 0.56,
+    "fpr": 0.048
+  },
+  "merchants": {
+    "rules": 286,
+    "trace": 1,
+    "review": 7,
+    "typical": 320,
+    "insufficient_history": 73,
+    "insufficient_peers": 0
+  },
+  "scenarios": [
+    {
+      "key": "pool",
+      "name": "Pooled relays",
+      "positive": true,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 39,
+      "trace": 13
+    },
+    {
+      "key": "split",
+      "name": "Split forwarding",
+      "positive": true,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 32,
+      "trace": 0
+    },
+    {
+      "key": "loop",
+      "name": "Circular routing",
+      "positive": true,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 50,
+      "trace": 50
+    },
+    {
+      "key": "payroll",
+      "name": "Recurring payroll",
+      "positive": false,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 0,
+      "trace": 0
+    },
+    {
+      "key": "settle",
+      "name": "Merchant settlements",
+      "positive": false,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 34,
+      "trace": 8
+    },
+    {
+      "key": "vendor",
+      "name": "Supplier payouts",
+      "positive": false,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 0,
+      "trace": 0
+    },
+    {
+      "key": "refund",
+      "name": "Reimbursement loops",
+      "positive": false,
+      "cases": 50,
+      "rules": 50,
+      "rapid": 18,
+      "trace": 4
+    },
+    {
+      "key": "retail",
+      "name": "Everyday purchases",
+      "positive": false,
+      "cases": 50,
+      "rules": 36,
+      "rapid": 0,
+      "trace": 0
+    }
+  ],
+  "splitCheck": {
+    "cases": 50,
+    "withShop": 0,
+    "withoutShop": 12
+  },
+  "examples": [
+    {
+      "label": "Coordinated case flagged",
+      "id": 3,
+      "family": "loop",
+      "positive": true,
+      "postings": 507,
+      "rules": true,
+      "rapid": true,
+      "trace": true,
+      "score": 96,
+      "shopRules": false,
+      "shopTrace": false,
+      "behaviour": "typical"
+    },
+    {
+      "label": "Ordinary case flagged",
+      "id": 93,
+      "family": "settle",
+      "positive": false,
+      "postings": 489,
+      "rules": true,
+      "rapid": true,
+      "trace": true,
+      "score": 84,
+      "shopRules": true,
+      "shopTrace": false,
+      "behaviour": "typical"
+    },
+    {
+      "label": "Coordinated case missed",
+      "id": 1,
+      "family": "pool",
+      "positive": true,
+      "postings": 498,
+      "rules": true,
+      "rapid": true,
+      "trace": false,
+      "score": 65,
+      "shopRules": true,
+      "shopTrace": false,
+      "behaviour": "insufficient_history"
+    },
+    {
+      "label": "Ordinary case filtered out",
+      "id": 4,
+      "family": "payroll",
+      "positive": false,
+      "postings": 489,
+      "rules": true,
+      "rapid": false,
+      "trace": false,
+      "score": 1,
+      "shopRules": true,
+      "shopTrace": false,
+      "behaviour": "review"
+    },
+    {
+      "label": "Shop in a review pattern",
+      "id": 317,
+      "family": "settle",
+      "positive": false,
+      "postings": 453,
+      "rules": true,
+      "rapid": true,
+      "trace": true,
+      "score": 95,
+      "shopRules": true,
+      "shopTrace": true,
+      "behaviour": "typical"
+    },
+    {
+      "label": "Shop outside review patterns",
+      "id": 2,
+      "family": "split",
+      "positive": true,
+      "postings": 453,
+      "rules": true,
+      "rapid": true,
+      "trace": false,
+      "score": 52,
+      "shopRules": true,
+      "shopTrace": false,
+      "behaviour": "insufficient_history"
+    }
+  ]
+}

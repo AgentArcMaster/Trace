@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Validation — TRACE</title>
+  <meta name="description" content="Compare TRACE network review with two rules on synthetic payment ledgers and replay the evidence.">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="validation.css">
+  <script type="module" src="validation.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to results</a>
+<header class="wrap">
+  <a href="./" data-brand aria-label="TRACE home"></a>
+  <a href="#replay" class="subtle">Replay a case ↓</a>
+  <a class="pill outline" href="workspace.html?demo=relay&amp;panel=patterns">Workspace <span data-icon="arrow"></span></a>
+</header>
+<main class="wrap" id="main">
+  <div class="eyebrow">Validation &nbsp; / &nbsp; Synthetic data only</div>
+  <h1>What gets flagged?</h1>
+  <p id="loading" role="status">Loading benchmark results…</p>
+  <div id="results" hidden>
+    <p id="scope"></p>
+    <section aria-labelledby="comparison">
+      <div class="bar">
+        <h2 id="comparison">Network review</h2>
+        <div class="switch" role="group" aria-label="Review method">
+          <button data-method="trace" aria-pressed="true">TRACE</button>
+          <button data-method="rapid" aria-pressed="false">Rapid forwards</button>
+          <button data-method="rules" aria-pressed="false">Any pattern</button>
+        </div>
+      </div>
+      <p id="definition"></p>
+      <div id="measurements" aria-live="polite">
+        <div class="metrics" id="scores"></div>
+        <div class="outcomes" id="outcomes"></div>
+        <p id="summary"></p>
+      </div>
+      <details>
+        <summary>Compare all three methods</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Benchmark comparison">
+          <table>
+            <thead><tr><th>Method</th><th>Precision</th><th>Recall</th><th>F1</th><th>False positive rate</th></tr></thead>
+            <tbody id="comparison-body"></tbody>
+          </table>
+        </div>
+        <p>Precision measures how many flagged cases were coordinated. Recall measures how many coordinated cases were flagged. F1 is their harmonic mean. The false positive rate measures how many ordinary cases were flagged.</p>
+      </details>
+    </section>
+    <section aria-labelledby="families">
+      <div class="bar"><h2 id="families">Cases flagged by scenario</h2><span id="method-name"></span></div>
+      <div class="groups"><div><h3>Coordinated activity</h3><div id="coordinated"></div></div>
+        <div><h3>Ordinary activity</h3><div id="ordinary"></div></div></div>
+      <p id="warning"></p>
+      <details><summary>How did an ordinary purchase affect the result?</summary><p id="diagnostic"></p></details>
+    </section>
+    <section aria-labelledby="shops">
+      <h2 id="shops">Where did ordinary shops appear?</h2>
+      <p id="sale"></p>
+      <div class="shops">
+        <article><strong id="shop-rules"></strong><p>In any network pattern</p></article>
+        <article><strong id="shop-trace"></strong><p>In a TRACE review pattern</p></article>
+        <article><strong id="shop-review"></strong><p>Flagged by the separate behaviour check</p></article>
+      </div>
+      <p id="merchant-note"></p>
+    </section>
+    <section id="replay" aria-labelledby="replay-title">
+      <h2 id="replay-title">Replay the evidence</h2>
+      <p>Rebuild one of the test ledgers and check the network result against the current TRACE service. This calculation leaves your saved cases untouched.</p>
+      <div class="controls">
+        <select id="choose" aria-label="Synthetic test case"></select>
+        <button class="pill" id="run">Run case <span data-icon="reset"></span></button>
+        <button class="pill outline" id="download">Ledger JSON <span data-icon="download"></span></button>
+      </div>
+      <p id="expected"></p>
+      <p id="verified" role="status"></p>
+    </section>
+    <footer>
+      <p id="model"></p>
+      <p>These labels describe constructed scenarios. The mix of cases is artificial. The results cannot establish real fraud rates or anyone’s intent. All account decisions require independent human review.</p>
+      <nav><a href="validation.json" download>Benchmark JSON ↓</a><a href="https://github.com/AgentArcMaster/Trace/blob/main/docs/validation.md">Method and limitations ↗</a></nav>
+    </footer>
+  </div>
+</main>
+</body>
+</html>

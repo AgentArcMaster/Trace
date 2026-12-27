@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {analyse} from '../hosted/analyse.mjs'
+import {example,decisions} from '../frontend/validation-data.mjs'
 
 const moduleSource=readFileSync(new URL('../dist/server/index.js',import.meta.url))
 const worker=(await import('data:text/javascript;base64,'+moduleSource.toString('base64'))).default
@@ -10,6 +11,20 @@ const call=(path,body,headers={})=>worker.fetch(new Request('https://trace.examp
   headers:{'content-type':'application/json',...headers}
 }))
 const sample=async()=>await (await call('/api/v1/demo')).json()
+
+test('benchmark assets and all six example replays work with the built service',async()=>{
+  assert.match(await (await call('/')).text(),/href="validation.html"/)
+  for(const asset of ['validation.html','validation.js','validation-data.mjs','validation.css']){
+    assert.equal((await call('/'+asset)).status,200)
+  }
+  const report=await (await call('/validation.json')).json()
+  assert.equal(report.examples.length,6)
+  for(const row of report.examples){
+    const {ledger,shop}=example(row.id)
+    const {analysis}=await (await call('/api/v1/analyse',ledger)).json()
+    for(const [k,v] of Object.entries(decisions(analysis,shop)))assert.equal(v,row[k])
+  }
+})
 
 test('built module serves the client and seekable assets',async()=>{
   assert.match(await (await call('/')).text(),/Open workspace/)

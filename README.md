@@ -10,6 +10,10 @@ TRACE answers those questions separately. Its investigation workspace reconstruc
 
 > **Research prototype · Synthetic data only.** Run on localhost. TRACE has no authentication or bank connection. It cannot freeze accounts, establish guilt, or verify that a receipt is authentic.
 
+## Validation results
+
+Open **Resources → Validation results** or the [local dashboard](http://127.0.0.1:8000/validation.html). On 400 synthetic ledgers, the network review queue reached **84.0% precision, 42.0% recall, 56.0% F1 and a 4.8% false positive rate**. It missed every split-forwarding case in this test. Compare two simpler rules, inspect the results for ordinary shops and rerun six examples in the [validation guide](docs/validation.md). The figures describe this simulated workload only.
+
 ## Try the case
 
 The demo starts with ₹10,000 in an account. A disputed ₹50,000 arrives, a shop receives ₹10,000, and the account forwards ₹50,000 to another recipient. One branch ends with a ₹20 tea purchase.

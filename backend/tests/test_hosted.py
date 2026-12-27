@@ -40,6 +40,23 @@ def samples():
 
 
 class HostedTests(TestCase):
+    @skipUnless(which("node"), "Validation cases require Node.js 22+")
+    def test_benchmark_replays_match_network_on_python(self):
+        report = json.loads((ROOT / "frontend/validation.json").read_text())
+        for row in report["examples"]:
+            with self.subTest(case=row["id"]):
+                sample = run(["node", str(ROOT / "tests/benchmark.mjs"), "--case", str(row["id"])],
+                             check=True, stdout=-1, timeout=15)
+                ledger = Ledger.model_validate_json(sample.stdout)
+                network = investigate(ledger).analysis.network
+                self.assertEqual(network.model, report["model"])
+                self.assertEqual(network.threshold, report["threshold"])
+                self.assertEqual(bool(network.patterns), row["rules"])
+                self.assertEqual(max((p.score for p in network.patterns), default=None), row["score"])
+                flagged = [p for p in network.patterns if p.priority == "review"]
+                self.assertEqual(bool(flagged), row["trace"])
+                self.assertEqual(any("STORE_40" in p.accounts for p in flagged), row["shopTrace"])
+
     def test_sample_matches_python(self):
         self.assertEqual(Ledger.model_validate_json((ROOT / 'hosted/sample.json').read_bytes()), demo())
 

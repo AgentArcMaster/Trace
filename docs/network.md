@@ -42,6 +42,8 @@ A short history can hide prior links and raise the score. Missing onward payment
 
 ## Reproduce the model and evaluation
 
+For results on full ledgers, including missed patterns and ordinary shop controls, see the [Phase 7 validation](validation.md). The evaluation below measures ranking on preselected patterns.
+
 With the [development environment](../README.md#run-locally) active, run these commands from `backend`.
 
 ```sh

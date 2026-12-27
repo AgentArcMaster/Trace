@@ -1,0 +1,71 @@
+:root{--blue:#97abff;--amber:#f6be83;--rule:#282b35;background:#06070a}
+body{font-variant-numeric:tabular-nums}
+header,.bar,.controls,nav{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
+header{height:5.5rem;border-bottom:1px solid var(--rule)}
+header .subtle{margin-left:auto;color:#b1b4be;font-size:.91rem}
+header .pill{font-size:.93rem;padding:.72rem 1.05rem}
+a:hover{color:var(--blue)}
+main{max-width:1440px;margin:0 auto;padding-block:clamp(2.6rem,5vw,5rem)}
+.eyebrow,h3,#method-name,#model{font-size:.78rem;letter-spacing:.11em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(2.6rem,5.8vw,6rem);line-height:1.04;letter-spacing:-.064em;margin:1rem 0}
+h2{font-size:clamp(1.6rem,2.5vw,2.35rem);line-height:1.15;letter-spacing:-.045em}
+p{color:#aaafbc;line-height:1.5;max-width:83ch;margin-block:.7rem}
+#scope{font-size:clamp(1rem,1.47vw,1.25rem);margin-bottom:2rem;color:#c9cdd7}
+section,footer{border-top:1px solid var(--rule);padding-block:2rem}
+.bar{justify-content:space-between}
+.switch{background:#161821;border:1px solid #292c36;white-space:nowrap}
+.switch [aria-pressed=true]{background:#c6d1ff}
+.metrics,.shops,.groups{display:grid;gap:1rem}
+.metrics{grid-template-columns:repeat(4,1fr);margin:1.5rem 0 .9rem;gap:1px;background:var(--rule);border:1px solid var(--rule);overflow:hidden;border-radius:1rem}
+.metrics article{padding:1.25rem;background:linear-gradient(125deg,#141824,#101116)}
+.metrics p,.shops p{margin:0;color:#c9cdd7;font-size:.97rem}
+strong{display:block;font-weight:400;font-size:clamp(2.1rem,3.8vw,3.85rem);letter-spacing:-.055em;line-height:1.15;margin:.45rem 0}
+small{font-size:.84rem;color:#a0a6b7}
+.outcomes,.groups{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.outcomes article{padding:1.2rem;border:1px solid var(--rule);border-radius:1rem}
+.outcomes p{display:flex;justify-content:space-between;margin:0;color:#f2f3ff;gap:.8rem;flex-wrap:wrap}
+.outcomes p:last-child{color:#b0b4c3;font-size:.9rem}
+.track{background:#282c38;border-radius:1rem;height:.62rem;overflow:hidden;margin:.8rem 0}
+.track span{display:block;height:100%;width:var(--value);background:var(--blue);border-radius:1rem;transition:width .32s}
+.ordinary .track span,#ordinary .track span{background:var(--amber)}
+#summary,#verified{color:#dde3ff;margin-top:1.3rem}
+details{margin-top:1rem}
+summary,nav a{color:var(--blue);font-size:.96rem}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;margin-block:1rem;white-space:nowrap}
+td,th{padding:.85rem .65rem;text-align:right;font-weight:400;border-bottom:1px solid var(--rule)}
+th{color:#adb2bf}
+th:first-child{text-align:left}
+.groups{gap:clamp(2rem,5vw,6rem);margin:2rem 0}
+h3{margin-bottom:1.15rem}
+.groups>div+div h3{color:var(--amber)}
+.family{display:grid;grid-template-columns:minmax(10.5rem,1.8fr) 1fr 4rem;gap:1rem;align-items:center;font-size:.97rem}
+.family span:last-child{text-align:right}
+.family .track{height:.44rem}
+#warning{color:var(--amber)}
+.shops{grid-template-columns:repeat(3,1fr);margin:1.6rem 0}
+.shops article{border-left:2px solid var(--rule);padding-inline:1.35rem}
+.shops article:nth-child(2){border-color:var(--blue)}
+.shops strong{margin-top:0}
+.controls{margin-top:1.6rem;gap:.78rem}
+.controls .pill,.controls select{padding:.85rem 1.25rem}
+select{background:#15171e;max-width:100%;border:1px solid #3a4052;border-radius:.8rem;min-width:0}
+#verified:empty{display:none}
+#expected{font-size:.95rem}
+footer{padding-bottom:0}
+nav{margin-top:1.4rem}
+@media(max-width:800px){
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .outcomes,.groups,.shops{grid-template-columns:1fr}
+ .shops article{display:flex;gap:1rem;align-items:center;padding-left:1rem}
+ .shops strong{font-size:1.8rem;min-width:3rem;margin:0}
+ .subtle{display:none}
+ header{justify-content:space-between;height:4.7rem}
+ .switch{display:flex;width:100%}
+ .switch button{flex:1;padding:.6rem .36rem;font-size:.86rem}
+ .family{font-size:.87rem;gap:.5rem;grid-template-columns:minmax(9.3rem,1.9fr) 1fr 3rem}
+ .metrics article{padding:1rem .78rem}
+ .metrics p{font-size:.88rem}
+ .controls select{width:100%}
+ .controls .pill{font-size:.88rem;padding:.78rem 1rem;gap:.4rem}
+}
