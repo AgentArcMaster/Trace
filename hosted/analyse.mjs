@@ -53,7 +53,7 @@ export function validate(ledger) {
 // Seeded isolation trees. Shorter average leaf paths mean easier isolation.
 // Ranking by path length is equivalent to ranking by the normalised score
 // because all samples in a forest have the same size.
-function isolationPaths(reference,candidates){
+function isolationPaths(reference,candidates,checkTime){
   let seed=42
   function random(){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
@@ -76,6 +76,7 @@ function isolationPaths(reference,candidates){
   }
   const population=reference.concat(candidates), lengths=new Float64Array(population.length)
   for(let k=0;k<100;k++){
+    checkTime()
     const sample=reference.slice()
     for(let i=0;i<size;i++){
       const j=i+Math.floor(random()*(sample.length-i))
@@ -91,7 +92,7 @@ function isolationPaths(reference,candidates){
   return lengths
 }
 
-function profile(rows,source,nodes,edges){
+function profile(rows,source,nodes,edges,checkTime){
   const recipients=new Set(edges.map(e=>e.recipient))
   const histories=new Map()
   function history(key){
@@ -136,7 +137,7 @@ function profile(rows,source,nodes,edges){
   }
   if(!candidates.length)return peers
   const vectors=candidates.map(node=>vector(history(node.id)))
-  const scores=isolationPaths(reference,vectors)
+  const scores=isolationPaths(reference,vectors,checkTime)
   const medians=names.map((_,i)=>{
     const col=reference.map(row=>row[i]).sort((a,b)=>a-b)
     return (col[Math.floor((peers-1)/2)]+col[Math.floor(peers/2)])/2
@@ -150,15 +151,19 @@ function profile(rows,source,nodes,edges){
   return peers
 }
 
-export function analyse(ledger){
+export function analyse(ledger,checkTime=()=>{}){
   validate(ledger)
   const {source_id,disputed_paise,transactions:rows,title}=ledger
-  const {edges,nodes}=buildFlow(ledger).analyse()
-  const peers=profile(rows,edges[0],nodes,edges)
+  checkTime()
+  const {edges,nodes}=buildFlow(ledger,checkTime).analyse()
+  const peers=profile(rows,edges[0],nodes,edges,checkTime)
+  checkTime()
+  const network=reviewNetwork(rows,edges)
+  checkTime()
   return {
     summary:{id:crypto.randomUUID().replaceAll('-',''),created_at:new Date().toISOString(),
       title,source_id,disputed_paise,accounts:nodes.length,transfers:edges.length},
-    analysis:{source_id,disputed_paise,as_of:rows.at(-1).posted_at,peers,nodes,edges,network:reviewNetwork(rows,edges),caveats:[
+    analysis:{source_id,disputed_paise,as_of:rows.at(-1).posted_at,peers,nodes,edges,network,caveats:[
       'Network scores rank patterns using synthetic training data. They do not measure fraud probability.',
       'Bounds assume a complete ledger and a single dispute. Never add marginal maxima.',
       'The hosted isolation forest uses its own seeded trees. Scores are exploratory and may differ from scikit-learn.',

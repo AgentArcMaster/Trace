@@ -25,7 +25,8 @@ const iris=mountIris(()=>({mode:'links',index,result,choice,from:from.value,to:t
   if(section)section.querySelector('details').open=true
   const target=section||$('#detail')
   target.scrollIntoView({block:'nearest'})
-  target.animate([{backgroundColor:'#354a8a'},{}],{duration:750})
+  $('#detail').focus({preventScroll:true})
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)target.animate([{backgroundColor:'#354a8a'},{}],{duration:750})
 })
 
 function pick(type,id,scroll=true){

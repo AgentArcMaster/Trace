@@ -148,4 +148,7 @@ def review_network(ledger: Ledger, edges: list[Transfer]) -> NetworkReview:
             features=features, duration_seconds=(ms[ids[-1]] - ms[ids[0]]) / 1000,
         ))
     patterns.sort(key=lambda p: (-p.score, KINDS.index(p.kind), ":".join(p.transfer_ids)))
-    return NetworkReview(model=model["version"], threshold=model["threshold"], patterns=patterns)
+    return NetworkReview(
+        model=model["version"], threshold=model["threshold"], patterns=patterns,
+        weights=model["weights"], intercept=model["intercept"],
+    )

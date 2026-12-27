@@ -14,8 +14,8 @@ createServer(async (req,res)=>{
     }
     const args={method:req.method,headers:req.headers}
     if(!['GET','HEAD'].includes(req.method))Object.assign(args,{body:req,duplex:'half'})
-    const r=await worker.fetch(new Request('http://localhost'+req.url,args))
+    const r=await worker.fetch(new Request('http://localhost'+req.url,args),{TRACE_PASSWORD:process.env.TRACE_PASSWORD})
     res.writeHead(r.status,Object.fromEntries(r.headers))
     res.end(Buffer.from(await r.arrayBuffer()))
   }catch(e){console.error(e.message);res.writeHead(500);res.end()}
-}).listen(port,'0.0.0.0',()=>console.log('TRACE development server on port '+port))
+}).listen(port,'127.0.0.1',()=>console.log('TRACE development server on port '+port))

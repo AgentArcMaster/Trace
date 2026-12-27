@@ -1,4 +1,5 @@
 import { $, money, range } from './common.js'
+import { rapidPairs } from './rapid.mjs'
 
 const kinds={
   relay:{title:'Coordinated relays',path:'M4 12Q7 12 12 4Q17 12 20 12Q17 12 12 20Q7 12 4 12M4 12H20',note:'Check whether a payment processor or settlement agreement explains the shared destination.'},
@@ -121,6 +122,16 @@ function detail(network,p,edges,callbacks){
     const scale=add(row,'div','measure')
     add(scale,'i','').style.width=value+'%'
   }
+  const terms=$('#score-terms')
+  terms.hidden=network.intercept==null||!network.weights
+  if(!terms.hidden){
+    const effects=metrics.map(([label,key])=>{
+      const effect=p.features[key]*network.weights[key]
+      return label+' '+(effect>0?'+':'')+effect.toFixed(2)
+    })
+    terms.textContent='Starting value '+network.intercept.toFixed(2)+'. '+effects.join(' · ')+
+      '. TRACE adds these values before converting the total to a score from 0 to 100.'
+  }
   $('#alternative').textContent=kinds[p.kind].note
   $('#rank-note').textContent='Logistic regression trained on 3,200 synthetic examples. Scores of '+network.threshold+' or more enter review. Scores rank patterns for review and cannot tell you how likely fraud is.'
   $('#view-flow').onclick=()=>callbacks.account(p.kind==='fan_in'?rows.at(-1).recipient:rows[0].sender)
@@ -150,6 +161,22 @@ function detail(network,p,edges,callbacks){
 export function showPatterns(analysis,index,callbacks){
   const {network,edges}=analysis
   const items=network?.patterns||[], empty=!items.length
+  const panel=$('#rapid-review'), pairs=rapidPairs(edges)
+  panel.hidden=pairs.length<2
+  panel.open=false
+  $('#rapid-pairs').replaceChildren()
+  if(!panel.hidden){
+    $('#rapid-review summary').textContent='Additional review · Rapid forwarding by '+pairs.length+' accounts'
+    for(const {first,next,ms} of pairs){
+      const line=add($('#rapid-pairs'),'p','')
+      add(line,'button','link',next.sender).onclick=()=>callbacks.account(next.sender)
+      line.append(' · ')
+      add(line,'button','link',first.id+' in '+money(first.amount_paise)).onclick=()=>callbacks.explain(first)
+      line.append(' → ')
+      add(line,'button','link',next.id+' out '+money(next.amount_paise)).onclick=()=>callbacks.explain(next)
+      line.append(' · '+duration(ms/1000))
+    }
+  }
   $('.review-grid').hidden=$('#trail-table').hidden=empty
   $('#no-patterns').hidden=!empty
   resize?.disconnect()

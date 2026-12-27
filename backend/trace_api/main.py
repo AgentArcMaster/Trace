@@ -35,6 +35,15 @@ def create_app(database: Path | None = None) -> FastAPI:
     )
     api = APIRouter(prefix="/api/v1")
 
+    @app.middleware("http")
+    async def protect_case_responses(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
         # Avoid reflecting the complete ledger on a model-level validation error.
@@ -88,6 +97,13 @@ def create_app(database: Path | None = None) -> FastAPI:
         if case is None:
             raise HTTPException(status_code=404, detail="Case not found")
         return case
+
+    @api.delete("/cases/{case_id}", status_code=204, tags=["Investigations"])
+    def delete_case(case_id: Identifier) -> Response:
+        """Delete a saved snapshot and its receipt checks."""
+        if not store.delete(case_id):
+            raise HTTPException(status_code=404, detail="Case not found")
+        return Response(status_code=204)
 
     @api.post("/cases/{case_id}/evidence", status_code=201, tags=["Evidence"])
     def record_receipt(case_id: Identifier, receipt: Receipt) -> Evidence:

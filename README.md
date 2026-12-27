@@ -115,6 +115,12 @@ Use `curl.exe` on Windows PowerShell. No API keys, database server, GPU or exter
 | [Case handling](backend/trace_api/investigate.py) | Combines the independent results and checks structured receipts |
 | [API](backend/trace_api/main.py) and [storage](backend/trace_api/store.py) | Saves snapshots, lists investigations and exports JSON reports |
 
+### Review rapid transfers
+
+Open **Network** to see a separate expandable review when two or more accounts each forward 80–120% of an incoming payment within three minutes. Select an account or payment to inspect the evidence. The same check appears in the IRIS case PDF. The original score and threshold stay separate. The [validation results](docs/validation.md) show the tradeoff in missed cases and false alarms. **How scoring works** shows each feature's contribution for new snapshots.
+
+Use **Cases → Manage cases** for selected exports and individual deletion. See [storage and hosted access settings](docs/api.md#saved-investigations) before sharing a demo.
+
 ## Verify the build
 
 From `backend`, with the environment active
@@ -122,6 +128,8 @@ From `backend`, with the environment active
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+The browser tests use Chrome on GitHub Actions. Locally, install Node.js 22.13+ and run `python -m playwright install chromium` or set `TRACE_CHROMIUM` to a compatible executable. Run `python tests/test_browser.py` from `backend` to exercise desktop and mobile workflows on temporary data. The suite skips these checks locally when no browser is installed.
 
 Tests compare the graph solver against every feasible allocation on 150 small generated ledgers. They also cover split and rejoined payments, reversals, partial disputes, sparse histories, evidence conflicts and persistence.
 

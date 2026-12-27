@@ -1,3 +1,4 @@
+import {rapidPairs} from '../rapid.mjs'
 import {pathBetween} from '../linkage.mjs'
 import {cash,bounds,movement,kinds} from './answer.mjs'
 
@@ -115,6 +116,12 @@ export function report(ctx,now=new Date()){
     section('Network patterns')
     if(!findings.length)paragraph(a.network?'No matching patterns.':'Network review unavailable in this snapshot.')
     for(const f of findings)item(kinds[f.kind]+'   /   '+f.score+'/100   /   '+f.priority+'   /   '+f.duration_seconds+'s',f.transfer_ids.join(', '))
+    const pairs=rapidPairs(a.edges)
+    if(pairs.length>=2){
+      section('Additional review - rapid forwarding')
+      paragraph('Separate screening rule. Comparable payments within three minutes may reflect ordinary settlements. Check the business purpose.')
+      for(const {first,next,ms} of pairs)item(next.sender+' / '+first.id+' to '+next.id,ms/1000+' seconds')
+    }
     section('Closing disputed balances')
     for(const n of a.nodes)item(n.id+'   /   '+bounds(n.retained),'Peer review  /  '+(n.behaviour?.status||'unavailable')+(n.behaviour?.anomaly_percentile!=null?'   /   Percentile '+n.behaviour.anomaly_percentile.toFixed(1):''))
     section('Transfer evidence')

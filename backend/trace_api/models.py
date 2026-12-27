@@ -126,6 +126,9 @@ class NetworkReview(Contract):
     model: str
     threshold: int
     patterns: list[Pattern]
+    # Keep the fitted coefficients with each snapshot for later explanation.
+    weights: dict[str, float] | None = None
+    intercept: float | None = None
 
 
 class Analysis(Contract):

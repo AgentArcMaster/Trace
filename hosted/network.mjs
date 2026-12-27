@@ -124,5 +124,6 @@ export function reviewNetwork(rows,edges){
     const x=a.transfer_ids.join(':'), y=b.transfer_ids.join(':')
     return x<y?-1:x>y?1:0
   })
-  return {model:networkModel.version,threshold:networkModel.threshold,patterns}
+  return {model:networkModel.version,threshold:networkModel.threshold,patterns,
+    weights:networkModel.weights,intercept:networkModel.intercept}
 }

@@ -58,6 +58,9 @@
 #pattern-transfers .support{display:block;color:#979eb6;margin-top:.3rem}
 #pattern-transfers td:last-child .link{font-size:.88rem}
 .network-limit{font-size:.88rem;color:#989fb4;margin-top:1.35rem;padding-bottom:1.3rem;border-bottom:1px solid var(--rule)}
+#rapid-review{margin:0;padding:1rem;overflow-wrap:anywhere}
+#rapid-review summary{color:#c6cfff}
+#rapid-review p{margin-top:.65rem;line-height:1.55}
 .network-limit a{margin-left:.35rem;font-size:inherit}
 #no-patterns{margin-top:2rem;line-height:1.6}
 @media(max-width:1160px){

@@ -1,3 +1,5 @@
+import {rapidPairs} from './rapid.mjs'
+
 // A separate ledger generator for evaluation. No training data, model weights,
 // scores, or user records enter the construction of a scenario or its label.
 export const families=[
@@ -133,21 +135,8 @@ export function metrics(rows,field){
     f1:ratio(2*tp,2*tp+fp+fn),fpr:ratio(fp,fp+tn)}
 }
 
-// Second baseline. Look only at traced payments, before scoring or
-// grouping. Two different accounts must each forward a comparable amount.
 export function rapidRule(edges){
-  const seen=new Set()
-  for(const [i,first] of edges.entries()){
-    for(let j=i+1;j<edges.length;j++){
-      const next=edges[j],ms=Date.parse(next.posted_at)-Date.parse(first.posted_at)
-      if(ms>180000)break
-      if(ms<=0||next.sender!==first.recipient)continue
-      const a=BigInt(first.amount_paise),b=BigInt(next.amount_paise)
-      if(4n*a<=5n*b&&5n*b<=6n*a)seen.add(next.sender)
-      if(seen.size>=2)return true
-    }
-  }
-  return false
+  return rapidPairs(edges).length>=2
 }
 
 export function decisions(analysis,shop){

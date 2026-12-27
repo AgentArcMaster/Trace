@@ -72,6 +72,13 @@ function endDrag(){drag=null;viewport.classList.remove('moving')}
 viewport.onpointerup=viewport.onpointercancel=viewport.onlostpointercapture=endDrag
 viewport.addEventListener('pointerleave',()=>{if(!drag?.moved)endDrag()})
 
+function revealPoint(point){
+  const x=point.x*zoom+dx, y=point.y*zoom+dy
+  const width=viewport.clientWidth, height=viewport.clientHeight
+  if(x<50||x>width-50)dx+=width/2-x
+  if(y<50||y>height-50)dy+=height/2-y
+}
+
 function place(button){
   button.style.left=button.point.x+'px'
   button.style.top=button.point.y+'px'
@@ -149,6 +156,12 @@ export function drawGraph(options){
     value.textContent=heat?money(bound):credits.has(key)?money(credits.get(key)):'Source'
     btn.append(label,core,value)
     btn.title=key+' · '+(heat?'Maximum at close ':'')+value.textContent
+    btn.onfocus=()=>{
+      if(!btn.matches(':focus-visible'))return
+      viewport.scrollLeft=viewport.scrollTop=0
+      revealPoint(btn.point)
+      transform()
+    }
     btn.onclick=e=>choose(key,e.detail===0)
     buttons.set(key,btn)
     root.append(btn)
@@ -162,9 +175,7 @@ export function drawGraph(options){
   $('#map-label').textContent=heat?'Maximum disputed funds at ledger close':'Amounts received so far'
   const point=buttons.get(selected)?.point
   if(point&&(w>width||h>height||options.reveal)){
-    const x=point.x*zoom+dx, y=point.y*zoom+dy
-    if(x<50||x>width-50)dx+=width/2-x
-    if(y<50||y>height-50)dy+=height/2-y
+    revealPoint(point)
   }
   viewport.classList.toggle('overflowing',w>width||h>height)
   transform()
